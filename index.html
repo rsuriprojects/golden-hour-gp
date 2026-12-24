@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <title>Golden Hour GP</title>
-<meta name="claude:search" content="A 3D arcade racing game for phones. Pick one of three sports cars and race five rivals over three laps of a sunset island circuit or a snowy mountain pass at dusk, with tunnels, bridges, a beach and a ski village. Touch controls with drifting and nitro, minimap, lap times, music and sound. Works upright or sideways, and with a keyboard.">
+<meta name="claude:search" content="A fan-made 3D arcade racing game for phones with street, F1 and NASCAR style modes. Pick a sports car or a team and race computer rivals around a sunset island circuit, a snowy mountain pass at dusk or a banked desert oval, with tunnels, bridges, a beach and a ski village. Touch controls with drifting and nitro, minimap, lap times, music and sound. Works upright or sideways, and with a keyboard.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Hour GP"><meta name="theme-color" content="#0d3340">
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-192.png">
@@ -42,6 +42,10 @@ button:focus-visible{outline:3px solid var(--sun);outline-offset:3px}
 .two{grid-template-columns:1fr 1fr}
 .go{width:100%;height:58px;border-radius:12px;background:var(--coral);font:italic 800 30px/1 "Barlow Condensed","Arial Narrow",sans-serif;color:#fff}
 .go:active{transform:scale(.98)}
+.carrow b.long{font-size:23px}
+#fan{margin:4px 0 0;text-align:center;font-size:14px;color:#a9c4c4}
+#mode{margin-bottom:8px}#mode button{font:italic 800 21px/1 "Barlow Condensed","Arial Narrow",sans-serif}#stats[hidden]+.seg{margin-top:14px}
+@media(max-width:350px){.carrow b{font-size:25px}.seg button{height:40px}#menu h1{font-size:40px}}
 #best{margin:10px 0 0;text-align:center;font-size:16px;color:#cfe3e2}
 @media(orientation:landscape){#menu{flex-direction:row;align-items:center;gap:20px}#menu h1{font-size:min(8vw,15vh)}#menu header{align-self:flex-start}.panel{flex:0 0 min(46vw,380px);align-self:center;padding:12px 14px}
 @media(max-height:400px){.stats{margin:6px 0;gap:0 12px;font-size:15px}.seg button{height:36px}.carrow button{height:40px}.seg{margin-bottom:8px}.go{height:48px}#best{margin-top:6px}}}
@@ -49,12 +53,13 @@ button:focus-visible{outline:3px solid var(--sun);outline-offset:3px}
 <div id="menu" hidden>
 <header><h1>Golden<br>Hour GP</h1><p id="sub"></p></header>
 <div class="panel">
+<div class="seg" id="mode"></div>
 <div class="seg two" id="trk"></div>
 <div class="carrow"><button id="prev" aria-label="Previous car"><svg viewBox="0 0 24 24"><path d="M15 4 7 12l8 8"/></svg></button><div><b id="cname"></b><small id="cdesc"></small></div><button id="next" aria-label="Next car"><svg viewBox="0 0 24 24"><path d="m9 4 8 8-8 8"/></svg></button></div>
-<div class="stats"><span>Top speed</span><i><s id="s0"></s></i><span>Acceleration</span><i><s id="s1"></s></i><span>Grip</span><i><s id="s2"></s></i></div>
+<div class="stats" id="stats"><span>Top speed</span><i><s id="s0"></s></i><span>Acceleration</span><i><s id="s1"></s></i><span>Grip</span><i><s id="s2"></s></i></div>
 <div class="seg" id="diff"><button>Easy</button><button>Normal</button><button>Hard</button></div>
 <button class="go" id="go">Race</button>
-<p id="best"></p>
+<p id="best"></p><p id="fan" hidden>Fan-made game. Not connected to F1, NASCAR or any team.</p>
 </div></div>
 
 <style>
@@ -88,7 +93,7 @@ button:focus-visible{outline:3px solid var(--sun);outline-offset:3px}
 <div id="tl"><span id="pos"></span><div id="lap"></div><div class="num" id="time"></div><small class="num" id="last"></small></div>
 <canvas id="map" width="312" height="264"></canvas>
 <button id="pause" aria-label="Pause"><i></i></button>
-<div id="msg"></div><div id="tip" hidden>Gas is automatic. Slide left thumb to steer.<br>Hold Drift in turns to fill nitro.</div>
+<div id="msg"></div><div id="tip" hidden></div>
 <div id="spd"><span class="num" id="mph">0</span><small>mph</small><i id="nbar"><s id="nfill"></s></i></div>
 <div id="pad" aria-label="Steer"><svg viewBox="0 0 24 24"><path d="M15 4 7 12l8 8"/></svg><i id="knob"></i><svg viewBox="0 0 24 24"><path d="m9 4 8 8-8 8"/></svg></div>
 <button id="drift" class="act">Drift</button><button id="nitro" class="act">Nitro</button>
@@ -96,11 +101,12 @@ button:focus-visible{outline:3px solid var(--sun);outline-offset:3px}
 
 <style>
 .over{position:absolute;inset:0;display:grid;place-items:center;overflow:auto;touch-action:pan-y;background:#0d334099;padding:calc(16px + var(--t)) 16px calc(16px + var(--b))}
+.over *{touch-action:pan-y}#rows div{align-items:center}
 .over h2{margin:0 0 10px;font:italic 800 44px/1 "Barlow Condensed","Arial Narrow",sans-serif}
 .alt{display:block;width:100%;height:48px;border-radius:12px;background:#ffffff1c;margin-top:8px;font-size:19px}
 #rows{display:grid;gap:3px;margin-bottom:12px}#rows div{display:grid;grid-template-columns:26px 1fr auto;padding:5px 10px;border-radius:7px}#rows .me{background:var(--sun);color:var(--deep)}
 #rnote{margin:0 0 12px;color:#cfe3e2}
-@media(max-height:420px){#rows{grid-template-columns:1fr 1fr;grid-template-rows:repeat(3,auto);grid-auto-flow:column}.over .panel{max-width:600px}.over h2{font-size:32px}}
+@media(max-height:420px){#rows{grid-template-columns:1fr 1fr;grid-template-rows:repeat(var(--n,3),auto);grid-auto-flow:column}.over .panel{max-width:600px}.over h2{font-size:32px}}
 </style>
 <div id="pmenu" class="over" hidden><div class="panel"><h2>Paused</h2><button class="go" id="resume">Keep racing</button><button class="alt" id="restart">Restart race</button><button class="alt" id="mus"></button><button class="alt" id="snd"></button><button class="alt" id="full">Full screen</button><button class="alt" id="quit">Back to menu</button></div></div>
 <div id="res" class="over" hidden><div class="panel"><h2 id="rh"></h2><p id="rnote"></p><div id="rows" class="num"></div><button class="go" id="again">Race again</button><button class="alt" id="rmenu">Change car</button></div></div>
@@ -108,6 +114,7 @@ button:focus-visible{outline:3px solid var(--sun);outline-offset:3px}
 <script src="three.min.js"></script>
 <script>window.THREE||document.write('<script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"><\/script>')</script>
 <script src="world.js"></script>
+<script src="speedway.js"></script>
 <script src="alpine.js"></script>
 <script src="cars.js"></script>
 <script src="audio.js"></script>
