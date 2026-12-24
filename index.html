@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Golden Hour GP</title>
+<meta name="claude:search" content="A 3D arcade racing game for phones. Pick one of three sports cars and race five rivals over three laps of a sunset island circuit or a snowy mountain pass at dusk, with tunnels, bridges, a beach and a ski village. Touch controls with drifting and nitro, minimap, lap times, music and sound. Works upright or sideways, and with a keyboard.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Hour GP"><meta name="theme-color" content="#0d3340">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-192.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,600;1,600;1,800&display=swap">
+<style>
+:root{color-scheme:dark;--ink:#fff8ec;--deep:#0d3340;--coral:#ff5a3c;--sun:#ffd23f;--t:env(safe-area-inset-top,0px);--b:env(safe-area-inset-bottom,0px);--l:env(safe-area-inset-left,0px);--r:env(safe-area-inset-right,0px)}
+*{box-sizing:border-box;touch-action:none;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;background:var(--deep);color:var(--ink);font:600 18px/1.25 "Barlow Condensed","Avenir Next Condensed","Arial Narrow",sans-serif;touch-action:none;position:fixed;inset:0}
+canvas{display:block}#gl{position:absolute;inset:0;width:100%;height:100%}
+button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer;touch-action:none}
+button:focus-visible{outline:3px solid var(--sun);outline-offset:3px}
+[hidden]{display:none!important}
+.num{font-variant-numeric:tabular-nums}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<canvas id="gl"></canvas>
+
+<style>
+#load{position:absolute;inset:0;display:grid;place-content:center;text-align:center;background:var(--deep);z-index:9;padding:24px;transition:opacity .5s}
+#load b{font:italic 800 44px/1 "Barlow Condensed","Arial Narrow",sans-serif}
+#load i{display:block;height:6px;width:220px;margin:18px auto 0;background:#ffffff2b;font-style:normal}#load i s{display:block;height:100%;width:5%;background:var(--sun)}
+</style>
+<div id="load"><b>Golden Hour GP</b><span id="lmsg">Building the track</span><i><s id="lbar"></s></i></div>
+
+<style>
+#menu{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:space-between;padding:calc(18px + var(--t)) calc(20px + var(--r)) calc(18px + var(--b)) calc(20px + var(--l))}
+#menu h1{margin:0;font:italic 800 clamp(46px,15vw,76px)/.86 "Barlow Condensed","Arial Narrow",sans-serif;text-shadow:0 2px 18px #0d334088}
+#menu h1+p{margin:8px 0 0;font-size:19px;text-shadow:0 1px 8px #0d3340}
+.panel{background:#0d3340e8;padding:14px 16px 16px;border-radius:14px;max-width:440px;width:100%;align-self:center}
+.carrow{display:grid;grid-template-columns:48px 1fr 48px;align-items:center;text-align:center}
+.carrow button{height:48px;font-size:30px;background:#ffffff1c;border-radius:10px;display:grid;place-items:center}
+.carrow svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:3.5;stroke-linecap:round;stroke-linejoin:round}
+.carrow b{display:block;font:italic 800 30px/1 "Barlow Condensed","Arial Narrow",sans-serif}.carrow small{font-size:16px;color:#cfe3e2}
+.stats{display:grid;grid-template-columns:auto 1fr;gap:5px 12px;margin:12px 0;font-size:16px;align-items:center}
+.stats i{height:8px;background:#ffffff24;border-radius:4px;overflow:hidden}.stats s{display:block;height:100%;background:var(--sun);transition:width .25s}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:12px}
+.seg button{height:44px;border-radius:10px;background:#ffffff1c;font-size:18px}.seg button[aria-pressed=true]{background:var(--ink);color:var(--deep)}
+.two{grid-template-columns:1fr 1fr}
+.go{width:100%;height:58px;border-radius:12px;background:var(--coral);font:italic 800 30px/1 "Barlow Condensed","Arial Narrow",sans-serif;color:#fff}
+.go:active{transform:scale(.98)}
+#best{margin:10px 0 0;text-align:center;font-size:16px;color:#cfe3e2}
+@media(orientation:landscape){#menu{flex-direction:row;align-items:center;gap:20px}#menu h1{font-size:min(8vw,15vh)}#menu header{align-self:flex-start}.panel{flex:0 0 min(46vw,380px);align-self:center;padding:12px 14px}
+@media(max-height:400px){.stats{margin:6px 0;gap:0 12px;font-size:15px}.seg button{height:36px}.carrow button{height:40px}.seg{margin-bottom:8px}.go{height:48px}#best{margin-top:6px}}}
+</style>
+<div id="menu" hidden>
+<header><h1>Golden<br>Hour GP</h1><p id="sub"></p></header>
+<div class="panel">
+<div class="seg two" id="trk"></div>
+<div class="carrow"><button id="prev" aria-label="Previous car"><svg viewBox="0 0 24 24"><path d="M15 4 7 12l8 8"/></svg></button><div><b id="cname"></b><small id="cdesc"></small></div><button id="next" aria-label="Next car"><svg viewBox="0 0 24 24"><path d="m9 4 8 8-8 8"/></svg></button></div>
+<div class="stats"><span>Top speed</span><i><s id="s0"></s></i><span>Acceleration</span><i><s id="s1"></s></i><span>Grip</span><i><s id="s2"></s></i></div>
+<div class="seg" id="diff"><button>Easy</button><button>Normal</button><button>Hard</button></div>
+<button class="go" id="go">Race</button>
+<p id="best"></p>
+</div></div>
+
+<style>
+#hud{position:absolute;inset:0;pointer-events:none;text-shadow:0 1px 6px #0d3340cc}
+#tl{position:absolute;left:calc(16px + var(--l));top:calc(12px + var(--t));font-size:21px}
+#pos{font:italic 800 66px/.85 "Barlow Condensed","Arial Narrow",sans-serif}#pos sup{font-size:.42em;vertical-align:.85em;line-height:0;margin-left:2px}
+#tl div{margin-top:5px}#tl small{font-size:18px}
+#map{position:absolute;right:calc(14px + var(--r));top:calc(12px + var(--t));width:104px;height:88px}
+#hud button{pointer-events:auto;position:absolute}
+#pause{right:calc(14px + var(--r));top:calc(108px + var(--t));width:48px;height:48px;border-radius:12px;background:#0d3340a8;display:grid;place-items:center}
+#pause i{width:16px;height:18px;border:solid var(--ink);border-width:0 5px}
+#msg{position:absolute;left:0;right:0;top:max(30%,calc(216px + var(--t)));text-align:center;font:italic 800 clamp(70px,24vw,130px)/1 "Barlow Condensed","Arial Narrow",sans-serif}
+#msg.small{font-size:42px}
+#msg.pop{animation:pop .5s cubic-bezier(.2,1.6,.4,1)}@keyframes pop{from{transform:scale(1.9);opacity:0}}
+#spd{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(178px + var(--b));text-align:center;font:italic 800 58px/.8 "Barlow Condensed","Arial Narrow",sans-serif}
+#spd small{font:600 17px/1 "Barlow Condensed","Arial Narrow",sans-serif;margin-left:4px}
+#nbar{display:block;width:168px;height:10px;margin:10px auto 0;background:#0d334099;border-radius:5px;overflow:hidden}#nbar s{display:block;height:100%;width:100%;transform-origin:0 0;background:var(--sun)}
+#pad{position:absolute;pointer-events:auto;left:calc(12px + var(--l));bottom:calc(22px + var(--b));width:min(50vw,250px);height:124px;border-radius:22px;background:#0d334080;border:2px solid #fff8ec55;touch-action:none;display:flex;justify-content:space-between;align-items:center;padding:0 16px}
+#pad svg{width:38px;height:38px;fill:none;stroke:var(--ink);stroke-width:3.4;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
+#knob{position:absolute;left:50%;top:12px;bottom:12px;width:8px;margin-left:-4px;border-radius:4px;background:var(--sun);pointer-events:none}
+#hud .act{width:88px;height:88px;border-radius:50%;border:2px solid #fff8ec66;font:italic 800 22px/1 "Barlow Condensed","Arial Narrow",sans-serif;text-shadow:none}
+#hud .act.on{transform:scale(.93);border-color:#fff}
+#drift{right:calc(96px + var(--r));bottom:calc(18px + var(--b));background:#0d3340b8}
+#nitro{right:calc(12px + var(--r));bottom:calc(74px + var(--b));background:var(--coral)}#nitro.off{background:#0d334080;color:#fff8ec99}
+@media(max-width:380px){#hud .act{width:80px;height:80px;font-size:20px}#drift{right:80px}}
+@media(orientation:landscape){#spd{bottom:calc(14px + var(--b));font-size:44px}#nbar{margin-top:7px}#pad{width:min(34vw,280px)}#msg{top:14%;font-size:34vh}#msg.small{font-size:36px}#drift{right:calc(116px + var(--r))}#pause{right:calc(126px + var(--r));top:calc(14px + var(--t))}}
+#tip{position:absolute;left:12px;right:12px;top:calc(166px + var(--t));text-align:center;font-size:18px}
+@media(orientation:landscape){#tip{bottom:auto;top:calc(12px + var(--t));left:140px;right:200px;font-size:17px}}
+</style>
+<div id="hud" hidden>
+<div id="tl"><span id="pos"></span><div id="lap"></div><div class="num" id="time"></div><small class="num" id="last"></small></div>
+<canvas id="map" width="312" height="264"></canvas>
+<button id="pause" aria-label="Pause"><i></i></button>
+<div id="msg"></div><div id="tip" hidden>Gas is automatic. Slide left thumb to steer.<br>Hold Drift in turns to fill nitro.</div>
+<div id="spd"><span class="num" id="mph">0</span><small>mph</small><i id="nbar"><s id="nfill"></s></i></div>
+<div id="pad" aria-label="Steer"><svg viewBox="0 0 24 24"><path d="M15 4 7 12l8 8"/></svg><i id="knob"></i><svg viewBox="0 0 24 24"><path d="m9 4 8 8-8 8"/></svg></div>
+<button id="drift" class="act">Drift</button><button id="nitro" class="act">Nitro</button>
+</div>
+
+<style>
+.over{position:absolute;inset:0;display:grid;place-items:center;overflow:auto;touch-action:pan-y;background:#0d334099;padding:calc(16px + var(--t)) 16px calc(16px + var(--b))}
+.over h2{margin:0 0 10px;font:italic 800 44px/1 "Barlow Condensed","Arial Narrow",sans-serif}
+.alt{display:block;width:100%;height:48px;border-radius:12px;background:#ffffff1c;margin-top:8px;font-size:19px}
+#rows{display:grid;gap:3px;margin-bottom:12px}#rows div{display:grid;grid-template-columns:26px 1fr auto;padding:5px 10px;border-radius:7px}#rows .me{background:var(--sun);color:var(--deep)}
+#rnote{margin:0 0 12px;color:#cfe3e2}
+@media(max-height:420px){#rows{grid-template-columns:1fr 1fr;grid-template-rows:repeat(3,auto);grid-auto-flow:column}.over .panel{max-width:600px}.over h2{font-size:32px}}
+</style>
+<div id="pmenu" class="over" hidden><div class="panel"><h2>Paused</h2><button class="go" id="resume">Keep racing</button><button class="alt" id="restart">Restart race</button><button class="alt" id="mus"></button><button class="alt" id="snd"></button><button class="alt" id="full">Full screen</button><button class="alt" id="quit">Back to menu</button></div></div>
+<div id="res" class="over" hidden><div class="panel"><h2 id="rh"></h2><p id="rnote"></p><div id="rows" class="num"></div><button class="go" id="again">Race again</button><button class="alt" id="rmenu">Change car</button></div></div>
+
+<script src="three.min.js"></script>
+<script>window.THREE||document.write('<script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"><\/script>')</script>
+<script src="world.js"></script>
+<script src="alpine.js"></script>
+<script src="cars.js"></script>
+<script src="audio.js"></script>
+<script src="game.js"></script>
+<script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{})</script>
+</body></html>
