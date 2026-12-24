@@ -198,12 +198,13 @@ function binds(){
  const stop=e=>{if(e.cancelable)e.preventDefault()},np={passive:false,capture:true};
  for(const k of['touchstart','touchmove','touchend'])addEventListener(k,e=>{if(e.touches.length>1||(k!=='touchend'&&e.target.closest&&e.target.closest('#hud,#gl')&&!e.target.closest('#pause'))||(k==='touchmove'&&!(e.target.closest&&e.target.closest('.over'))))stop(e)},np);
  for(const k of['gesturestart','gesturechange','gestureend','contextmenu','selectstart','dblclick'])addEventListener(k,stop,np);addEventListener('wheel',e=>{if(e.ctrlKey)stop(e)},np);
- document.addEventListener('click',()=>Snd.start());
+ // every touch wakes the sound, so it also returns after the phone was locked or the app was left
+ for(const k of['pointerup','touchend','click','keydown'])addEventListener(k,()=>Snd.start(),{capture:true,passive:true});
  $('trk').replaceChildren(...TRACKS.map((t,i)=>{const b=document.createElement('button');b.textContent=t.name;b.onclick=()=>chooseTrack(i);return b}));$('prev').onclick=()=>pick(-1);$('next').onclick=()=>pick(1);[...$('diff').children].forEach((b,i)=>b.onclick=()=>{save.diff=i;[...$('diff').children].forEach((x,j)=>x.setAttribute('aria-pressed',i===j));store.set(save)});
  $('go').onclick=$('restart').onclick=$('again').onclick=()=>{if(!building)start()};$('pause').onclick=()=>pause(true);$('resume').onclick=()=>pause(false);$('quit').onclick=$('rmenu').onclick=menu;
  const opt=()=>{$('mus').textContent='Music: '+(save.music?'on':'off');$('snd').textContent='Sound effects: '+(save.sfx?'on':'off');Snd.opt(save.music,save.sfx);store.set(save)};$('mus').onclick=()=>{save.music=!save.music;opt()};$('snd').onclick=()=>{save.sfx=!save.sfx;opt()};opt();
  const de=document.documentElement;$('full').hidden=!(document.fullscreenEnabled&&de.requestFullscreen);$('full').onclick=()=>{try{const p=document.fullscreenElement?document.exitFullscreen():de.requestFullscreen({navigationUI:'hide'});p&&p.catch&&p.catch(()=>{$('full').hidden=true})}catch(e){$('full').hidden=true}};
- addEventListener('resize',()=>R&&W&&size());document.addEventListener('visibilitychange',()=>{if(document.hidden){pause(true);if(Snd.ctx)Snd.ctx.suspend()}else if(Snd.ctx)Snd.ctx.resume()});addEventListener('blur',release);
+ addEventListener('resize',()=>R&&W&&size());document.addEventListener('visibilitychange',()=>{if(document.hidden){pause(true);if(Snd.ctx)Snd.ctx.suspend();if(Snd.el)Snd.el.pause()}else if(Snd.ctx)Snd.start()});addEventListener('blur',release);
 }
 /* ---------- loop ---------- */
 const H=1/90;let acc=0,prev=0;

@@ -1,9 +1,15 @@
 // All sound is synthesised, so there are no audio files to load.
 'use strict';
 const Snd={ctx:null,music:true,sfx:true,
- start(){if(this.ctx){if(this.ctx.state!=='running')this.ctx.resume();return}const A=window.AudioContext||window.webkitAudioContext;if(!A)return;try{
+ // iPhones mute web audio with the silent switch unless the page says it is playing media.
+ // Newer iOS has audioSession for that; older iOS needs a real (silent) audio element playing.
+ media(){const on=this.music||this.sfx;try{if(navigator.audioSession){navigator.audioSession.type=on?'playback':'ambient';return}}catch(e){}
+  if(!/iP(hone|ad|od)/.test(navigator.userAgent)&&!(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1))return;
+  if(!this.el){const n=8000,b=new Uint8Array(44+n),v=new DataView(b.buffer),w=(o,t)=>[...t].forEach((c,i)=>b[o+i]=c.charCodeAt(0));w(0,'RIFF');v.setUint32(4,36+n,true);w(8,'WAVEfmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,8000,true);v.setUint32(28,8000,true);v.setUint16(32,1,true);v.setUint16(34,8,true);w(36,'data');v.setUint32(40,n,true);b.fill(128,44);this.el=new Audio(URL.createObjectURL(new Blob([b],{type:'audio/wav'})));this.el.loop=true;this.el.setAttribute('playsinline','')}
+  if(on){if(this.el.paused){const p=this.el.play();p&&p.catch&&p.catch(()=>{})}}else this.el.pause()},
+ start(){this.media();if(this.ctx){if(this.ctx.state!=='running'){const p=this.ctx.resume();p&&p.catch&&p.catch(()=>{})}return}const A=window.AudioContext||window.webkitAudioContext;if(!A)return;try{
   const c=this.ctx=new A;c.resume();const G=(v,to)=>{const g=c.createGain();g.gain.value=v;g.connect(to);return g};
-  const comp=c.createDynamicsCompressor();comp.connect(c.destination);this.master=G(.8,comp);this.fx=G(this.sfx?1:0,this.master);this.mus=G(this.music?.34:0,this.master);
+  const comp=c.createDynamicsCompressor();comp.connect(c.destination);this.master=G(1.5,comp);this.fx=G(this.sfx?1:0,this.master);this.mus=G(this.music?.34:0,this.master);
   const nb=this.nb=c.createBuffer(1,c.sampleRate*2,c.sampleRate),d=nb.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
   const nz=(type,f,q)=>{const s=c.createBufferSource();s.buffer=nb;s.loop=true;const b=c.createBiquadFilter();b.type=type;b.frequency.value=f;b.Q.value=q;const g=G(0,this.fx);s.connect(b).connect(g);s.start();return{b,g}};
   this.eg=G(0,this.fx);const lp=this.lp=c.createBiquadFilter();lp.type='lowpass';lp.frequency.value=700;lp.Q.value=2;lp.connect(this.eg);
@@ -22,5 +28,5 @@ const Snd={ctx:null,music:true,sfx:true,
    if(sec!==0)this.tone(hz(C[1+[0,1,2,1,0,2,1,2][b%8]]+(b%8>4?12:0)+12),.16,.13,'square',M,t);
    if(b===0)for(const n of C.slice(1))this.tone(hz(n),1.7,.1,'triangle',M,t);
    if(sec>=2){const m=[76,0,0,74,0,0,72,0,69,0,0,72,0,74,0,0][b];if(m)this.tone(hz(m+((s>>4)%4===3?-1:0)),.3,.17,'sawtooth',M,t)}}},
- opt(m,x){this.music=m;this.sfx=x;if(!this.ctx||!this.mus)return;this.set(this.mus.gain,m?.34:0);this.set(this.fx.gain,x?1:0)}
+ opt(m,x){this.music=m;this.sfx=x;if(!this.ctx||!this.mus)return;this.media();this.set(this.mus.gain,m?.34:0);this.set(this.fx.gain,x?1:0)}
 };
