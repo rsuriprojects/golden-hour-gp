@@ -86,6 +86,7 @@ button:focus-visible{outline:3px solid var(--sun);outline-offset:3px}
 #nitro{right:calc(12px + var(--r));bottom:calc(74px + var(--b));background:var(--coral)}#nitro.off{background:#0d334080;color:#fff8ec99}
 @media(max-width:380px){#hud .act{width:80px;height:80px;font-size:20px}#drift{right:80px}}
 @media(orientation:landscape){#spd{bottom:calc(14px + var(--b));font-size:44px}#nbar{margin-top:7px}#pad{width:min(34vw,280px)}#msg{top:14%;font-size:34vh}#msg.small{font-size:36px}#drift{right:calc(116px + var(--r))}#pause{right:calc(126px + var(--r));top:calc(14px + var(--t))}}
+kbd{display:none;font:600 16px/1 "Barlow Condensed","Arial Narrow",sans-serif;border:2px solid #fff8ec99;border-radius:5px;padding:3px 7px;margin:5px auto 0;width:max-content}.pc kbd{display:block}#pad kbd{margin:0;font-size:20px;pointer-events:none}.pc #pad svg{display:none}
 #tip{position:absolute;left:12px;right:12px;top:calc(166px + var(--t));text-align:center;font-size:18px}
 @media(orientation:landscape){#tip{bottom:auto;top:calc(12px + var(--t));left:140px;right:200px;font-size:17px}}
 </style>
@@ -95,7 +96,7 @@ button:focus-visible{outline:3px solid var(--sun);outline-offset:3px}
 <button id="pause" aria-label="Pause"><i></i></button>
 <div id="msg"></div><div id="tip" hidden></div>
 <div id="spd"><span class="num" id="mph">0</span><small>mph</small><i id="nbar"><s id="nfill"></s></i></div>
-<div id="pad" aria-label="Steer"><svg viewBox="0 0 24 24"><path d="M15 4 7 12l8 8"/></svg><i id="knob"></i><svg viewBox="0 0 24 24"><path d="m9 4 8 8-8 8"/></svg></div>
+<div id="pad" aria-label="Steer"><svg viewBox="0 0 24 24"><path d="M15 4 7 12l8 8"/></svg><kbd>A</kbd><i id="knob"></i><svg viewBox="0 0 24 24"><path d="m9 4 8 8-8 8"/></svg><kbd>D</kbd></div>
 <button id="drift" class="act">Drift</button><button id="nitro" class="act">Nitro</button>
 </div>
 
