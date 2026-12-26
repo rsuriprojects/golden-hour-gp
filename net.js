@@ -6,9 +6,11 @@ class Relay{
  constructor(url,topic,got,change){Object.assign(this,{url,topic,got,change,up:false,dead:false,wait:1200,buf:new Uint8Array(0)});this.open()}
  str(s){const b=new TextEncoder().encode(s);return[b.length>>8,b.length&255,...b]}
  pack(type,body){const n=[];let l=body.length;do{let d=l%128;l=l>>7;n.push(l?d|128:d)}while(l);const o=new Uint8Array(1+n.length+body.length);o[0]=type;o.set(n,1);o.set(body,1+n.length);return o}
- open(){if(this.dead)return;let ws;try{ws=this.ws=new WebSocket(this.url,'mqtt')}catch(e){return this.again()}ws.binaryType='arraybuffer';this.buf=new Uint8Array(0);
+ open(){if(this.dead)return;let ws;try{ws=this.ws=new WebSocket(this.url.split('#')[0],'mqtt')}catch(e){return this.again()}ws.binaryType='arraybuffer';this.buf=new Uint8Array(0);
   const late=setTimeout(()=>{if(!this.up)try{ws.close()}catch(e){}},9000);
-  ws.onopen=()=>ws.send(this.pack(16,[...this.str('MQTT'),4,2,0,40,...this.str('ghgp'+Math.random().toString(36).slice(2,12))]));
+  // a relay that wants its public guest login has it after the #, as user:password
+  const guest=(this.url.split('#')[1]||'').split(':');
+  ws.onopen=()=>ws.send(this.pack(16,[...this.str('MQTT'),4,guest[1]?194:2,0,40,...this.str('ghgp'+Math.random().toString(36).slice(2,12)),...(guest[1]?[...this.str(guest[0]),...this.str(guest[1])]:[])]));
   ws.onmessage=e=>{if(ws!==this.ws)return;const a=new Uint8Array(e.data),b=new Uint8Array(this.buf.length+a.length);b.set(this.buf);b.set(a,this.buf.length);this.buf=b;this.read()};
   ws.onclose=()=>{clearTimeout(late);clearInterval(this.ping);if(ws!==this.ws)return;if(this.up){this.up=false;this.change()}this.again()};ws.onerror=()=>{}}
  again(){if(this.dead)return;clearTimeout(this.re);this.re=setTimeout(()=>this.open(),this.wait);this.wait=Math.min(8000,this.wait*1.6)}
@@ -44,5 +46,5 @@ class Net{
  close(){for(const p of this.peers.values())this.drop(p);this.peers.clear();for(const r of this.relays)r.close()}
 }
 // The first uses the normal web port, which strict networks (schools, hotels) usually allow.
-Net.urls=['wss://mqtt.eclipseprojects.io/mqtt','wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt'];
+Net.urls=['wss://public.cloud.shiftr.io#public:public','wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt'];
 Net.ice=[{urls:['stun:stun.l.google.com:19302','stun:stun.cloudflare.com:3478']}];
