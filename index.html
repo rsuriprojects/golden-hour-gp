@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <title>Golden Hour GP</title>
-<meta name="claude:search" content="A fan-made 3D arcade racing game for phones with street, F1 and NASCAR style modes. Pick a sports car or a team and race computer rivals around a sunset island circuit, a snowy mountain pass at dusk or a banked desert oval, with tunnels, bridges, a beach and a ski village. Touch controls with drifting and nitro, minimap, lap times, music and sound. Works upright or sideways, and with a keyboard.">
+<meta name="claude:search" content="A fan-made 3D arcade racing game for phones with street, F1 and NASCAR style modes. Pick one of eight cars or a team and race computer rivals around a sunset island circuit, a snowy mountain pass at dusk, a New Year's Eve city full of fireworks or a banked desert oval, with tunnels, bridges, a beach and a ski village. Touch controls with drifting and nitro, minimap, lap times, music and sound. Works upright or sideways, and with a keyboard.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Hour GP"><meta name="theme-color" content="#0d3340">
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-192.png">
@@ -39,7 +39,7 @@ button:focus-visible{outline:3px solid var(--sun);outline-offset:3px}
 .stats i{height:8px;background:#ffffff24;border-radius:4px;overflow:hidden}.stats s{display:block;height:100%;background:var(--sun);transition:width .25s}
 .seg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:12px}
 .seg button{height:44px;border-radius:10px;background:#ffffff1c;font-size:18px}.seg button[aria-pressed=true]{background:var(--ink);color:var(--deep)}
-.two{grid-template-columns:1fr 1fr}
+.two{grid-template-columns:1fr 1fr}.three button{font-size:16px;line-height:1.05}
 .go{width:100%;height:58px;border-radius:12px;background:var(--coral);font:italic 800 30px/1 "Barlow Condensed","Arial Narrow",sans-serif;color:#fff}
 .go:active{transform:scale(.98)}
 .carrow b.long{font-size:23px}
@@ -116,6 +116,7 @@ kbd{display:none;font:600 16px/1 "Barlow Condensed","Arial Narrow",sans-serif;bo
 <script>window.THREE||document.write('<script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"><\/script>')</script>
 <script src="world.js"></script>
 <script src="speedway.js"></script>
+<script src="metro.js"></script>
 <script src="alpine.js"></script>
 <script src="cars.js"></script>
 <script src="audio.js"></script>
