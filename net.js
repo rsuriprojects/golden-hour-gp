@@ -43,5 +43,6 @@ class Net{
  async signal(m){try{const p=this.peers.get(m.f);if(!p||!m.d||typeof m.d.sdp!=='string')return;if(m.d.type==='offer'){const pc=this.make(m.f,p);if(!pc)return;pc.ondatachannel=e=>this.wire(p,e.channel);await pc.setRemoteDescription(m.d);await pc.setLocalDescription(await pc.createAnswer());await this.gathered(pc);if(p.pc===pc)this.send({k:'rtc',d:pc.localDescription},m.f)}else if(p.pc&&p.pc.signalingState==='have-local-offer')await p.pc.setRemoteDescription(m.d)}catch(e){}}
  close(){for(const p of this.peers.values())this.drop(p);this.peers.clear();for(const r of this.relays)r.close()}
 }
-Net.urls=['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt'];
+// The first uses the normal web port, which strict networks (schools, hotels) usually allow.
+Net.urls=['wss://mqtt.eclipseprojects.io/mqtt','wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt'];
 Net.ice=[{urls:['stun:stun.l.google.com:19302','stun:stun.cloudflare.com:3478']}];
