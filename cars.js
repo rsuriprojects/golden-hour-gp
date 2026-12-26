@@ -8,7 +8,9 @@ const CARS=[
  {name:'Gecko',desc:'Rally hatch, grips and goes',paint:0x5fb52e,trim:0x1a1c1e,style:'hatch',top:60.5,acc:25,grip:40,st:[.5,.94,.95]},
  {name:'Manta',desc:'Hypercar, highest top speed',paint:0x7d2bd0,trim:0x15d6e0,style:'hyper',top:66.6,acc:18.5,grip:31.5,pw:.045,st:[1,.52,.46]},
  {name:'Osprey',desc:'Open-top, the best grip',paint:0xf4f1ea,trim:0xe2452f,style:'open',top:61,acc:22,grip:41.5,st:[.52,.73,1]},
- {name:'Tortuga',desc:'Race truck, somehow quick',paint:0xff7a1c,trim:0x20282c,style:'truck',top:62.5,acc:24,grip:35,pw:.01,st:[.7,.88,.68]}];
+ {name:'Tortuga',desc:'Race truck, somehow quick',paint:0xff7a1c,trim:0x20282c,style:'truck',top:62.5,acc:24,grip:35,pw:.01,st:[.7,.88,.68]},
+ // everything maxed, endless nitro. op also keeps its times out of the records
+ {name:'Overlord',desc:'Everything maxed, endless nitro',paint:0x0c0c12,trim:0xffbe18,style:'op',op:true,top:94,acc:52,grip:105,st:[1,1,1]}];
 const RIVALS=[['Vega',0x2f5d9a,0xfff3e0,1],['Okoro',0xf4efe4,0xe2452f,0,'muscle'],['Lindqvist',0x7a2f6b,0xffd23f,0,'hyper'],['Tanaka',0x20282c,0xff7a3c,2],['Moreau',0x7fae3c,0x1c2b30,1,'hatch']];
 // Team names only. The colours are simple two-tone paint jobs, not the teams' real liveries or logos.
 const F1=[['McLaren',0xff7a0a,0x1c1d20],['Ferrari',0xd3141f,0xfff3e0],['Red Bull',0x1b2c66,0xf0b81c],['Mercedes',0xb4bec4,0x11a398],['Aston Martin',0x0b6353,0xc9e24b],['Alpine',0x1a78cf,0xf48cc2],['Williams',0x123f9f,0x62c6f5],['Racing Bulls',0xeaeef5,0x2846ba],['Audi',0x33363b,0xe03425],['Haas',0xdfe1e4,0xc4212c],['Cadillac',0x17191c,0xdadde2]];
@@ -36,11 +38,12 @@ function buildCar(env,paint,trim,wing,lit,kind='gt',num=1,lite=false,style=''){
  loft(gl,[[-1.88,.8,1.04,.66,1.1],[-1.6,.84,1.04,.68,1.56],[-.3,.84,1.0,.68,1.62],[.2,.83,.98,.66,1.56],[.95,.84,.94,.72,1.0]],cab,0x10181c);loft(pb,[[-1.72,.72,1.5,.63,1.57],[-.4,.73,1.57,.64,1.65],[.12,.71,1.53,.62,1.6]],cab,trim);
  arches(1.03,.45);lamps(.68,.84,1.86,.34,.18);mirrors(1.08,1.12,.5);for(const x of[-.36,-.12,.12,.36]){dk.add(cyl(.12,.12,.12,14),0x0f1112,T(x,.86,2.02,0,1,1,1,Math.PI/2));lt.add(cyl(.1,.1,.03,14),0xfff2cf,T(x,.86,2.09,0,1,1,1,Math.PI/2))}
  pb.add(box(1.5,.05,.46),trim,T(0,1.68,-1.86,0,1,1,1,-.15));for(const s of[-1,1]){pb.add(box(.04,.22,.5),trim,T(s*.74,1.6,-1.84));dk.add(box(.34,.34,.03),0xc9302a,T(s*.9,.3,-1.62));pb.add(box(.02,.3,2.2),trim,T(s*1.0,.55,0))}pb.add(box(.36,.13,.45),trim,T(0,1.72,-.1));dk.add(box(1.3,.22,.06),0x0f1112,T(0,.5,2.0));dk.add(box(1.3,.2,.2),0x141517,T(0,.32,-1.9));
- }else if(kind==='gt'&&style==='hyper'){// very low, long tail, centre fin
+ }else if(kind==='gt'&&(style==='hyper'||style==='op')){// very low, long tail, centre fin
  wx=[.92,.95];wz=[1.42,-1.46];pipes=[.12];tails=[[0,.76,-2.56,1.7,.045],[.8,.66,-2.52,.08,.24]];
  loft(pb,[[-2.55,.88,.46,.84],[-2.4,.98,.36,.9],[-1.46,1.08,.18,.96],[-.8,.98,.16,.84],[-.1,.86,.16,.74],[.6,.9,.16,.72],[1.42,1.05,.16,.8],[1.95,.96,.16,.6],[2.35,.72,.18,.42],[2.5,.4,.22,.34]],hull,paint,true);
  loft(gl,[[-1.5,.4,.9,.26,.98],[-.7,.64,.8,.42,1.12],[.1,.7,.74,.5,1.17],[.5,.71,.72,.5,1.1],[1.35,.62,.68,.5,.76]],cab,0x10181c);pb.add(box(.04,.34,1.5),trim,T(0,1.03,-1.7,0,1,1,1,-.05));
  arches(1.03,.44);for(const s of[-1,1]){lt.add(box(.5,.035,.05),0xe8fbff,T(s*.62,.66,1.86,s*.45,1,1,1,.3));pb.add(box(.03,.05,2.6),trim,T(s*.97,.3,0));dk.add(box(.2,.3,.7),0x0c0d0e,T(s*.86,.62,-.62,s*.1));pb.add(box(.05,.3,.5),trim,T(s*.92,1.0,-2.3))}mirrors(.96,.92,.7);
+ if(style==='op'){pb.add(box(2.1,.05,.42),trim,T(0,1.5,-2.42,0,1,1,1,-.16));for(const s of[-1,1]){pb.add(box(.05,.5,.56),trim,T(s*1.05,1.42,-2.42));dk.add(box(.05,.42,.2),0x141517,T(s*.5,1.3,-2.36));lt.add(box(.03,.05,2.5),0xffb010,T(s*1.0,.22,0));lt.add(box(.05,.02,1.6),0xffb010,T(s*.5,.815,1.2,-s*.12,1,1,1,.2))}}
  pb.add(box(1.88,.05,.36),trim,T(0,1.14,-2.34,0,1,1,1,-.12));dk.add(box(1.7,.24,.5),0x141517,T(0,.34,-2.36,0,1,1,1,-.4));for(let k=-3;k<=3;k++)dk.add(box(.03,.26,.5),0x0a0b0c,T(k*.23,.32,-2.44));dk.add(box(1.6,.04,.5),0x141517,T(0,.17,2.3));
  }else if(kind==='gt'&&style==='open'){// open cockpit with a driver
  pipes=[.3];tails=[[.6,.74,-2.14,.16,.16],[.36,.74,-2.14,.16,.16]];

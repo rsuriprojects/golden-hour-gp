@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <title>Golden Hour GP</title>
-<meta name="claude:search" content="A fan-made 3D arcade racing game for phones with street, F1 and NASCAR style modes. Pick one of eight cars or a team and race computer rivals around a sunset island circuit, a snowy mountain pass at dusk, a New Year's Eve city full of fireworks or a banked desert oval, with tunnels, bridges, a beach and a ski village. Touch controls with drifting and nitro, minimap, lap times, music and sound. Works upright or sideways, and with a keyboard.">
+<meta name="claude:search" content="A fan-made 3D arcade racing game for phones with street, F1 and NASCAR style modes. Pick one of nine cars or a team and race computer rivals around a sunset island circuit, a snowy mountain pass at dusk, a New Year's Eve city full of fireworks or a banked desert oval, with tunnels, bridges, a beach and a ski village. Touch controls with drifting and nitro, minimap, lap times, music and sound. Works upright or sideways, and with a keyboard.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Hour GP"><meta name="theme-color" content="#0d3340">
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-192.png">
@@ -128,7 +128,11 @@ if('serviceWorker' in navigator&&window.caches){
  const ready=async()=>{for(const k of await caches.keys())if(await (await caches.open(k)).match('saved')){off.textContent='Saved on this device. Works without WiFi.';return true}return false};
  ready().then(ok=>{if(!ok&&navigator.onLine)off.textContent='Saving for offline play...'});
  let n=0;const t=setInterval(async()=>{if(await ready()||++n>90){clearInterval(t);if(n>90&&!(await ready()))off.textContent=''}},1000);
- sw.register('sw.js',{updateViaCache:'none'}).catch(()=>{off.textContent=''});
+ sw.register('sw.js',{updateViaCache:'none'}).then(reg=>{
+  // ask for a newer version at every start, and again when the game comes back to the screen
+  const look=()=>{if(navigator.onLine)reg.update().catch(()=>{})};look();
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)look()});
+ }).catch(()=>{off.textContent=''});
  // a new version just finished saving: switch to it, but never in the middle of a race
  let done=false;sw.addEventListener('controllerchange',()=>{if(had&&!done&&window.game&&game.state==='menu'){done=true;location.reload()}});
  if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
