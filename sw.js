@@ -1,5 +1,10 @@
-// Works offline after the first visit. Tries the network first, so updates arrive by themselves.
-const C='ghgp-3',F=['./','index.html','world.js','alpine.js','speedway.js','metro.js','cars.js','audio.js','game.js','three.min.js','manifest.webmanifest','icon-192.png'];
-addEventListener('install',e=>{skipWaiting();e.waitUntil(caches.open(C).then(c=>c.addAll(F.map(u=>new Request(u,{cache:'reload'})))))});
-addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==C).map(x=>caches.delete(x)))).then(()=>clients.claim())));
-addEventListener('fetch',e=>{if(e.request.method!=='GET')return;e.respondWith(fetch(e.request,{cache:'no-cache'}).then(r=>{if(r.ok||r.type==='opaque'){const k=r.clone();caches.open(C).then(c=>c.put(e.request,k))}return r}).catch(()=>caches.match(e.request,{ignoreSearch:true})))});
+// Keeps a complete copy of the game on the device and always opens that copy first,
+// so it starts with no signal or bad WiFi. Change the version to send out an update.
+const C='ghgp-4',F=['index.html','world.js','alpine.js','speedway.js','metro.js','cars.js','audio.js','game.js','three.min.js','manifest.webmanifest','icon-180.png','icon-192.png','icon-512.png'];
+const FONT='https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,600;1,600;1,800&display=swap';
+async function font(c){const r=await fetch(FONT,{mode:'cors'});if(!r.ok)return;const t=await r.clone().text();await c.put(FONT,r);await Promise.all([...t.matchAll(/url\((https:[^)]+)\)/g)].map(async m=>{const f=await fetch(m[1],{mode:'cors'});if(f.ok)await c.put(m[1],f)}))}
+addEventListener('install',e=>e.waitUntil((async()=>{const c=await caches.open(C);await c.addAll(F.map(u=>new Request(u,{cache:'reload'})));await font(c).catch(()=>{});await c.put('saved',new Response('yes'));await skipWaiting()})()));
+addEventListener('activate',e=>e.waitUntil((async()=>{for(const k of await caches.keys())if(k!==C)await caches.delete(k);await clients.claim()})()));
+addEventListener('fetch',e=>{const q=e.request;if(q.method!=='GET')return;e.respondWith((async()=>{const c=await caches.open(C),here=new URL(q.url).origin===location.origin;
+ const hit=q.mode==='navigate'?await c.match('index.html'):await c.match(q.url,{ignoreSearch:here});if(hit)return hit;
+ try{return await fetch(q)}catch(err){return new Response('',{status:504})}})())});

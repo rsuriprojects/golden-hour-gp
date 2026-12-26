@@ -51,7 +51,7 @@ button:focus-visible{outline:3px solid var(--sun);outline-offset:3px}
 @media(max-height:400px){.stats{margin:6px 0;gap:0 12px;font-size:15px}.seg button{height:36px}.carrow button{height:40px}.seg{margin-bottom:8px}.go{height:48px}#best{margin-top:6px}}}
 </style>
 <div id="menu" hidden>
-<header><h1>Golden<br>Hour GP</h1><p id="sub"></p></header>
+<header><h1>Golden<br>Hour GP</h1><p id="sub"></p><p id="off" role="status" style="margin:4px 0 0;font-size:16px;text-shadow:0 1px 8px #0d3340"></p></header>
 <div class="panel">
 <div class="seg" id="mode"></div>
 <div class="seg two" id="trk"></div>
@@ -121,5 +121,17 @@ kbd{display:none;font:600 16px/1 "Barlow Condensed","Arial Narrow",sans-serif;bo
 <script src="cars.js"></script>
 <script src="audio.js"></script>
 <script src="game.js"></script>
-<script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{})</script>
+<script>
+// Save the whole game on the phone and say so in the menu.
+if('serviceWorker' in navigator&&window.caches){
+ const off=document.getElementById('off'),sw=navigator.serviceWorker,had=!!sw.controller;
+ const ready=async()=>{for(const k of await caches.keys())if(await (await caches.open(k)).match('saved')){off.textContent='Saved on this device. Works without WiFi.';return true}return false};
+ ready().then(ok=>{if(!ok&&navigator.onLine)off.textContent='Saving for offline play...'});
+ let n=0;const t=setInterval(async()=>{if(await ready()||++n>90){clearInterval(t);if(n>90&&!(await ready()))off.textContent=''}},1000);
+ sw.register('sw.js',{updateViaCache:'none'}).catch(()=>{off.textContent=''});
+ // a new version just finished saving: switch to it, but never in the middle of a race
+ let done=false;sw.addEventListener('controllerchange',()=>{if(had&&!done&&window.game&&game.state==='menu'){done=true;location.reload()}});
+ if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
+}
+</script>
 </body></html>
