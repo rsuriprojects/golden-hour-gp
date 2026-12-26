@@ -36,13 +36,15 @@ class Net{
  linked(id){const p=this.peers.get(id);return!!(p&&p.dc&&p.dc.readyState==='open')}
  // keep exactly these players linked
  want(ids){for(const id of ids)if(id!==this.id&&!this.peers.has(id)){this.peers.set(id,{tries:0,at:0});}for(const[id,p]of this.peers)if(!ids.includes(id)){this.drop(p);this.peers.delete(id)}
-  const now=performance.now();for(const[id,p]of this.peers)if(this.id<id&&!this.linked(id)&&p.tries<5&&now>p.at){p.tries++;p.at=now+9000+p.tries*3000;this.call(id,p)}}
+  const now=performance.now();for(const[id,p]of this.peers)if(this.id<id&&!this.linked(id)&&p.tries<5&&now>p.at){p.tries++;p.at=now+4500+p.tries*2500;this.call(id,p)}}
  drop(p){if(p.pc)try{p.pc.close()}catch(e){}p.pc=p.dc=null}
  make(id,p){this.drop(p);if(!window.RTCPeerConnection)return null;const pc=p.pc=new RTCPeerConnection({iceServers:Net.ice});pc.onconnectionstatechange=()=>{if(p.pc===pc&&(pc.connectionState==='failed'||pc.connectionState==='closed')){p.dc=null;p.at=Math.min(p.at,performance.now()+1500)}};return pc}
  wire(p,dc){p.dc=dc;dc.onmessage=e=>{if(typeof e.data==='string'&&e.data.length<20000)this.take(e.data,true)};dc.onopen=()=>{p.tries=0}}
  gathered(pc){return new Promise(r=>{if(pc.iceGatheringState==='complete')return r();const t=setTimeout(r,1500);pc.addEventListener('icegatheringstatechange',()=>{if(pc.iceGatheringState==='complete'){clearTimeout(t);r()}})})}
  async call(id,p){try{const pc=this.make(id,p);if(!pc)return;this.wire(p,pc.createDataChannel('race',{ordered:false,maxRetransmits:0}));await pc.setLocalDescription(await pc.createOffer());await this.gathered(pc);if(p.pc===pc)this.send({k:'rtc',d:pc.localDescription},id)}catch(e){}}
- async signal(m){try{const p=this.peers.get(m.f);if(!p||!m.d||typeof m.d.sdp!=='string')return;if(m.d.type==='offer'){const pc=this.make(m.f,p);if(!pc)return;pc.ondatachannel=e=>this.wire(p,e.channel);await pc.setRemoteDescription(m.d);await pc.setLocalDescription(await pc.createAnswer());await this.gathered(pc);if(p.pc===pc)this.send({k:'rtc',d:pc.localDescription},m.f)}else if(p.pc&&p.pc.signalingState==='have-local-offer')await p.pc.setRemoteDescription(m.d)}catch(e){}}
+ async signal(m){try{if(!m.d||typeof m.d.sdp!=='string'||m.d.sdp.length>15000)return;let p=this.peers.get(m.f);
+  // an offer can beat the player list here; the next want() drops anyone who isn't in the lobby
+  if(!p&&m.d.type==='offer'&&this.peers.size<8)this.peers.set(m.f,p={tries:0,at:0});if(!p)return;if(m.d.type==='offer'){const pc=this.make(m.f,p);if(!pc)return;pc.ondatachannel=e=>this.wire(p,e.channel);await pc.setRemoteDescription(m.d);await pc.setLocalDescription(await pc.createAnswer());await this.gathered(pc);if(p.pc===pc)this.send({k:'rtc',d:pc.localDescription},m.f)}else if(p.pc&&p.pc.signalingState==='have-local-offer')await p.pc.setRemoteDescription(m.d)}catch(e){}}
  close(){for(const p of this.peers.values())this.drop(p);this.peers.clear();for(const r of this.relays)r.close()}
 }
 // The first uses the normal web port, which strict networks (schools, hotels) usually allow.

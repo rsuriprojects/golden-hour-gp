@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <title>Golden Hour GP</title>
-<meta name="claude:search" content="A fan-made 3D arcade racing game for phones with street, F1 and NASCAR style modes. Pick one of nine cars or a team and race computer rivals that adapt to your skill around a sunset island circuit, a snowy mountain pass at dusk, a New Year's Eve city full of fireworks or a banked desert oval, with tunnels, bridges, a beach and a ski village. Touch controls with drifting and nitro, minimap, lap times, music and sound. Works upright or sideways, and with a keyboard.">
+<meta name="claude:search" content="A fan-made 3D arcade racing game for phones with street, F1 and NASCAR style modes and an online lobby where friends join with a 4-letter code. Pick one of nine cars or a team and race computer rivals that adapt to your skill around a sunset island circuit, a snowy mountain pass at dusk, a New Year's Eve city full of fireworks or a banked desert oval, with tunnels, bridges, a beach and a ski village. Touch controls with drifting and nitro, minimap, lap times, music and sound. Works upright or sideways, and with a keyboard.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Hour GP"><meta name="theme-color" content="#0d3340">
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-192.png">
@@ -59,7 +59,7 @@ button:focus-visible{outline:3px solid var(--sun);outline-offset:3px}
 <div class="carrow"><button id="prev" aria-label="Previous car"><svg viewBox="0 0 24 24"><path d="M15 4 7 12l8 8"/></svg></button><div><b id="cname"></b><small id="cdesc"></small></div><button id="next" aria-label="Next car"><svg viewBox="0 0 24 24"><path d="m9 4 8 8-8 8"/></svg></button></div>
 <div class="stats" id="stats"><span>Top speed</span><i><s id="s0"></s></i><span>Acceleration</span><i><s id="s1"></s></i><span>Grip</span><i><s id="s2"></s></i></div>
 <div id="lvl"><span>Rival level <b class="num" id="lvn"></b></span><small id="lvt"></small><i><s id="lvb"></s></i></div>
-<button class="go" id="go">Race</button>
+<div id="gos"><button class="go" id="go">Race</button><button class="go" id="friends">Race friends</button></div>
 <p id="best"></p><p id="fan" hidden>Fan-made game. Not connected to F1, NASCAR or any team.</p>
 </div></div>
 
@@ -110,7 +110,25 @@ kbd{display:none;font:600 16px/1 "Barlow Condensed","Arial Narrow",sans-serif;bo
 #rnote{margin:0 0 12px;color:#cfe3e2}
 @media(max-height:420px){#rows{grid-template-columns:1fr 1fr;grid-template-rows:repeat(var(--n,3),auto);grid-auto-flow:column}.over .panel{max-width:600px}.over h2{font-size:32px}}
 </style>
-<div id="pmenu" class="over" hidden><div class="panel"><h2>Paused</h2><button class="go" id="resume">Keep racing</button><button class="alt" id="restart">Restart race</button><button class="alt" id="mus"></button><button class="alt" id="snd"></button><button class="alt" id="full">Full screen</button><button class="alt" id="quit">Back to menu</button></div></div>
+<style>
+#gos{display:flex;gap:8px}#gos .go{flex:1.25}#gos #friends{flex:1;background:var(--sun);color:var(--deep);font-size:22px}
+input{font:600 20px/1.2 "Barlow Condensed","Arial Narrow",sans-serif;color:var(--deep);background:var(--ink);border:0;border-radius:10px;height:48px;padding:0 14px;width:100%;-webkit-user-select:text;user-select:text;touch-action:auto}input:focus{outline:3px solid var(--sun)}
+#lobby label{display:block;font-size:17px;margin:0 0 5px}#lobby h2{margin-bottom:8px}.lrow{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}.lrow .go{height:48px;font-size:23px}#lin{text-transform:uppercase;font-size:26px;text-align:center}
+.or{margin:14px 0 6px;color:#cfe3e2}#lobby p{margin:8px 0 0;font-size:16px;color:#cfe3e2}#lnote{color:var(--sun)!important;min-height:20px}
+.lhead{display:grid;grid-template-columns:1fr auto;align-items:center;gap:10px;margin-bottom:8px}#lcode{font:italic 800 52px/1 "Barlow Condensed","Arial Narrow",sans-serif;letter-spacing:.06em}.lhead small{display:block;font-size:16px;color:#cfe3e2}#lshare{height:46px;padding:0 18px;border-radius:10px;background:var(--sun);color:var(--deep);font-size:19px}
+#plist{display:grid;gap:4px;margin-bottom:10px}#plist div{display:grid;grid-template-columns:10px auto 1fr auto;gap:9px;align-items:center;min-height:38px;padding:3px 10px;border-radius:8px;background:#ffffff17}#plist i{width:10px;height:10px;border-radius:50%;background:#7dff9a}#plist [data-link=relay] i{background:var(--sun)}#plist b,#plist span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#plist span{text-align:right;color:#cfe3e2;font-size:16px}#plist button{height:32px;padding:0 9px;border-radius:7px;background:#ffffff1f;font-size:15px}
+#lobby .seg{margin-bottom:6px}#lobby .seg button{height:38px;font-size:16px;line-height:1.05}.one{grid-template-columns:1fr}#lbots{grid-template-columns:1fr 1fr}#lobby .seg button:disabled:not([aria-pressed=true]){opacity:.45}
+.lpick{display:grid;grid-template-columns:44px 1fr 44px;align-items:center;text-align:center;margin:8px 0 10px}.lpick button{height:40px;border-radius:9px;background:#ffffff1c;display:grid;place-items:center}.lpick svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:3.5;stroke-linecap:round;stroke-linejoin:round}.lpick b{font:italic 800 25px/1 "Barlow Condensed","Arial Narrow",sans-serif}
+#lstart{height:52px}#lstart:disabled{background:#ffffff24}#lroom:not([hidden])~#lback{display:none}#lwait{text-align:center;font-size:19px!important;color:var(--ink)!important;margin:12px 0!important}
+</style>
+<div id="lobby" class="over" hidden><div class="panel">
+<div id="lentry"><h2>Race friends</h2><label for="nick">Your nickname</label><input id="nick" maxlength="12" autocomplete="off" autocorrect="off" spellcheck="false">
+<div class="lrow" style="grid-template-columns:1fr"><button class="go" id="lmake">Make a lobby</button></div><p class="or">Got a code from a friend?</p><div class="lrow" style="margin-top:0"><input id="lin" maxlength="4" autocomplete="off" autocorrect="off" autocapitalize="characters" spellcheck="false" aria-label="Lobby code" placeholder="Code"><button class="go" id="ljoin">Join</button></div><p>Needs internet. Use a nickname, not your full name.</p></div>
+<div id="lroom" hidden><div class="lhead"><div><small>Lobby code</small><span id="lcode"></span></div><button id="lshare">Invite</button></div><div id="plist"></div><div class="seg" id="lmode"></div><div class="seg" id="ltrk"></div><div class="seg" id="lbots"></div>
+<div class="lpick"><button id="lprev" aria-label="Previous car"><svg viewBox="0 0 24 24"><path d="M15 4 7 12l8 8"/></svg></button><b id="lcar"></b><button id="lnext" aria-label="Next car"><svg viewBox="0 0 24 24"><path d="m9 4 8 8-8 8"/></svg></button></div>
+<button class="go" id="lstart">Start race</button><p id="lwait"></p><button class="alt" id="lleave">Leave the lobby</button></div>
+<p id="lnote" role="status"></p><button class="alt" id="lback">Back</button></div></div>
+<div id="pmenu" class="over" hidden><div class="panel"><h2 id="ph">Paused</h2><button class="go" id="resume">Keep racing</button><button class="alt" id="restart">Restart race</button><button class="alt" id="mus"></button><button class="alt" id="snd"></button><button class="alt" id="full">Full screen</button><button class="alt" id="quit">Back to menu</button></div></div>
 <div id="res" class="over" hidden><div class="panel"><h2 id="rh"></h2><p id="rnote"></p><div id="rows" class="num"></div><button class="go" id="again">Race again</button><button class="alt" id="rmenu">Change car</button></div></div>
 
 <script src="three.min.js"></script>
@@ -121,7 +139,9 @@ kbd{display:none;font:600 16px/1 "Barlow Condensed","Arial Narrow",sans-serif;bo
 <script src="alpine.js"></script>
 <script src="cars.js"></script>
 <script src="audio.js"></script>
+<script src="net.js"></script>
 <script src="game.js"></script>
+<script src="lobby.js"></script>
 <script>
 // Save the whole game on the phone and say so in the menu.
 if('serviceWorker' in navigator&&window.caches){
@@ -135,7 +155,7 @@ if('serviceWorker' in navigator&&window.caches){
   document.addEventListener('visibilitychange',()=>{if(!document.hidden)look()});
  }).catch(()=>{off.textContent=''});
  // a new version just finished saving: switch to it, but never in the middle of a race
- let done=false;sw.addEventListener('controllerchange',()=>{if(had&&!done&&window.game&&game.state==='menu'){done=true;location.reload()}});
+ let done=false;sw.addEventListener('controllerchange',()=>{if(had&&!done&&window.game&&game.state==='menu'&&!(window.Lobby&&Lobby.net)){done=true;location.reload()}});
  if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
 }
 </script>
