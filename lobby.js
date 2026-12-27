@@ -13,8 +13,8 @@ const pickOf=(p,m)=>m===0?int(p.gt,0,CARS.length-1):m===1?int(p.f1,0,F1.length-1
 const pickName=(p,m)=>m===0?CARS[pickOf(p,0)].name:(m===1?F1:CUP)[pickOf(p,m)][0];
 
 /* ---------- opening, joining, leaving ---------- */
-function openScreen(){if(!CAN)return;Lobby.open=true;view();game.show('lobby');$('nick').value=save().nick||''}
-function shut(){leave();Lobby.open=false;game.show('menu')}
+function openScreen(){Lobby.open=true;splitOn=false;view();game.show('lobby');$('nick').value=save().nick||''}
+function shut(){leave();splitOn=false;Lobby.open=false;game.show('menu')}
 function nickOk(){const n=clean($('nick').value);if(!n){note('Type a nickname first.');$('nick').focus();return false}save().nick=n;$('nick').value=n;game.store();return true}
 const later=ms=>new Promise(r=>setTimeout(r,ms));
 async function online(n){for(let i=0;i<50&&!n.up;i++)await later(200);return n.up}
@@ -84,7 +84,7 @@ function back(){race=null;st='lobby';game.netStop();if(host)cast(true);else hell
 
 /* ---------- screen ---------- */
 function links(){for(const d of $('plist').children){const id=d.dataset.id;if(id)d.dataset.link=!net||id===net.id?'me':net.linked(id)?'direct':'relay'}}
-function view(){const on=!!net&&!!(host||room);$('lentry').hidden=on;$('lroom').hidden=!on;if(!on)return;
+function view(){const on=!!net&&!!(host||room);$('lentry').hidden=on||splitOn;$('lroom').hidden=!on;$('lsplit').hidden=on||!splitOn;$('lonline').hidden=!CAN;if(!on){if(splitOn)splitView();return}
  const mode=host?game.mode:room.mode,track=host?save().track:room.track,ps=[...players],M=game.MODES[mode];$('lcode').textContent=code;
  $('plist').replaceChildren(...ps.map(([id,p])=>{const d=document.createElement('div'),a=document.createElement('b'),b=document.createElement('span');d.dataset.id=id;a.textContent=(id===net.id?mine().name+' (you)':p.name);b.textContent=(p.st==='race'?'Racing':pickName(id===net.id?mine():p,mode))+(id===hostId?' · host':'');d.append(document.createElement('i'),a,b);if(host&&id!==net.id){const x=document.createElement('button');x.textContent='Remove';x.setAttribute('aria-label','Remove '+p.name);x.onclick=()=>{banned.add(id);net.send({k:'no',why:'out'},id);gone(id)};d.append(x)}return d}));links();
  const seg=(el,list,cur,f)=>{el.replaceChildren(...list.map(([v,t])=>{const b=document.createElement('button');b.textContent=t;b.setAttribute('aria-pressed',v===cur);b.disabled=!host||!!race;b.onclick=()=>f(v);return b}))};
@@ -94,8 +94,22 @@ function view(){const on=!!net&&!!(host||room);$('lentry').hidden=on;$('lroom').
  $('lcar').textContent=pickName(mine(),mode);const some=ps.some(([id,p])=>id!==net.id&&p.st==='race');$('lstart').hidden=!host;$('lstart').disabled=!!race||some;$('lstart').textContent=race?'Getting ready':some?'Waiting for racers':'Start race';$('lwait').hidden=host;$('lwait').textContent=race?'Getting ready...':ps.some(([id,p])=>id===hostId&&p.st==='race')?'A race is on. You are in for the next one.':'Waiting for the host to start.'}
 function change(d){if(race)return;const m=host?game.mode:room.mode;if(game.mode!==m||game.busy)return;do game.pick(d);while(m===0&&CARS[save().car].op);host?cast(true):(hello(),view())}
 async function share(){const url=location.origin+location.pathname.replace(/index\.html$/,'')+'#'+code,text='Race me in Golden Hour GP. Lobby code '+code;try{if(navigator.share)return await navigator.share({text,url});await navigator.clipboard.writeText(text+': '+url);note('Invite copied. Paste it to a friend.')}catch(e){if(e&&e.name!=='AbortError')note('Tell your friends the code '+code+'.')}}
-Object.defineProperties(Lobby,Object.getOwnPropertyDescriptors({screen:openScreen,get code(){return code},get net(){return net},get host(){return host},get race(){return race},get rtt(){return rtt},get off(){return off},get players(){return players},create,join,leave,start:begunBy}));
-$('friends').hidden=!CAN;$('friends').onclick=openScreen;$('lmake').onclick=create;$('ljoin').onclick=()=>join($('lin').value);$('lback').onclick=()=>shut();$('lleave').onclick=()=>shut();$('lstart').onclick=begunBy;$('lprev').onclick=()=>change(-1);$('lnext').onclick=()=>change(1);$('lshare').onclick=share;
+/* ---------- split screen setup ---------- */
+let splitOn=false,sbots=true;
+// each player's pick, by mode; player 1 shares the menu's choice
+const pick2=()=>save().p2||(save().p2={gt:1,f1:1,stock:1}),listOf=m=>m===0?CARS.map(c=>c.name):(m===1?F1:CUP).map(t=>t[0]);
+const picks=()=>{const m=game.mode,k=game.MODES[m].id,n=listOf(m).length,s=save();return[(m===0?s.car:s.team[k]|0)%n,(pick2()[k]|0)%n]};
+function splitView(){const m=game.mode,M=game.MODES[m],P=picks(),L=listOf(m);
+ const seg=(el,list,cur,f)=>el.replaceChildren(...list.map(([v,t])=>{const b=document.createElement('button');b.textContent=t;b.setAttribute('aria-pressed',v===cur);b.onclick=()=>f(v);return b})),go=(a,b)=>{if(game.busy)return;game.goTo(a,b);const w=setInterval(()=>{if(game.busy)return;if(game.goTo(a,b)){clearInterval(w);if(splitOn)splitView()}},120)};
+ seg($('smode'),game.MODES.map((q,i)=>[i,q.name]),m,i=>{const T=game.MODES[i].tracks;go(i,T.includes(save().track)?save().track:T[0])});seg($('strk'),M.tracks.map(i=>[i,TRACKS[i].name]),save().track,i=>go(m,i));$('strk').className='seg '+(M.tracks.length>2?'three':'one');
+ seg($('sbots'),[[true,'With bots'],[false,'Just us two']],sbots,v=>{sbots=v;splitView()});
+ for(const i of[0,1]){const e=$('p'+(i+1)+'c');e.textContent=L[P[i]];e.classList.toggle('long',L[P[i]].length>14)}
+ $('show').textContent=matchMedia('(hover:hover) and (pointer:fine)').matches?'Player 1 uses A, D, J and I. Player 2 uses the arrow keys.':'Hold it sideways to sit side by side, or upright to sit face to face.'}
+function splitPick(who,d){if(game.busy)return;const m=game.mode,k=game.MODES[m].id,n=listOf(m).length;if(who===0)game.pick(d);else{pick2()[k]=((pick2()[k]|0)+d+n)%n;game.store()}splitView()}
+for(const i of[0,1]){$('p'+(i+1)+'l').onclick=()=>splitPick(i,-1);$('p'+(i+1)+'r').onclick=()=>splitPick(i,1)}
+$('sgo').onclick=()=>{if(!game.busy)game.splitStart({bots:sbots,picks:picks()})};
+Object.defineProperties(Lobby,Object.getOwnPropertyDescriptors({screen:openScreen,view,get code(){return code},get net(){return net},get host(){return host},get race(){return race},get rtt(){return rtt},get off(){return off},get players(){return players},create,join,leave,start:begunBy}));
+$('friends').onclick=openScreen;$('lmake').onclick=create;$('ljoin').onclick=()=>join($('lin').value);$('lback').onclick=()=>{if(splitOn&&!net){splitOn=false;return view()}shut()};$('lsame').onclick=()=>{splitOn=true;note('');view()};$('lleave').onclick=()=>shut();$('lstart').onclick=begunBy;$('lprev').onclick=()=>change(-1);$('lnext').onclick=()=>change(1);$('lshare').onclick=share;
 $('lin').addEventListener('input',e=>{e.target.value=e.target.value.toUpperCase().replace(/[^A-Z]/g,'').slice(0,4)});for(const[i,f]of[['lin',()=>$('ljoin').click()],['nick',()=>$('nick').blur()]])$(i).addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();f()}});
 addEventListener('pagehide',()=>{if(net)net.send({k:'bye'})});document.addEventListener('visibilitychange',()=>{if(!document.hidden&&net){seenHost=Math.max(seenHost,now()-10);if(!host)hello();awake()}});
 // an invite link carries the code after the #
