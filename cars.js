@@ -1,16 +1,19 @@
 // Car bodies, built from lofted cross-sections. They face +z.
 'use strict';
+// Cheapest first, and every step up is a faster car. Prices are in coins.
 const CARS=[
- {name:'Marlin',desc:'Balanced all-rounder',paint:0xe8391f,trim:0xfff3e0,wing:1,top:63,acc:21,grip:35,st:[.74,.7,.68]},
- {name:'Heron',desc:'Sticks to every corner',paint:0x0f9c98,trim:0xffd23f,wing:2,top:61,acc:22,grip:39,st:[.6,.76,.9]},
- {name:'Barracuda',desc:'Built for the straights',paint:0xffb70f,trim:0x1c2b30,wing:0,top:66,acc:20,grip:32.5,pw:.04,st:[.9,.62,.5]},
- {name:'Grizzly',desc:'Muscle car, huge launch',paint:0x2348a8,trim:0xfff3e0,style:'muscle',top:63.4,acc:25,grip:32.5,pw:.02,st:[.82,1,.5]},
- {name:'Gecko',desc:'Rally hatch, grips and goes',paint:0x5fb52e,trim:0x1a1c1e,style:'hatch',top:60.5,acc:25,grip:40,st:[.5,.94,.95]},
- {name:'Manta',desc:'Hypercar, highest top speed',paint:0x7d2bd0,trim:0x15d6e0,style:'hyper',top:66.6,acc:18.5,grip:31.5,pw:.045,st:[1,.52,.46]},
- {name:'Osprey',desc:'Open-top, the best grip',paint:0xf4f1ea,trim:0xe2452f,style:'open',top:61,acc:22,grip:41.5,st:[.52,.73,1]},
- {name:'Tortuga',desc:'Race truck, somehow quick',paint:0xff7a1c,trim:0x20282c,style:'truck',top:62.5,acc:24,grip:35,pw:.01,st:[.7,.88,.68]},
+ {name:'Marlin',desc:'Where everyone starts',price:0,paint:0xe8391f,trim:0xfff3e0,wing:1,top:63,acc:21,grip:35},
+ {name:'Gecko',desc:'Rally hatch, grips and goes',price:1500,paint:0x5fb52e,trim:0x1a1c1e,style:'hatch',top:63.8,acc:24.5,grip:37},
+ {name:'Tortuga',desc:'Race truck, somehow quick',price:4000,paint:0xff7a1c,trim:0x20282c,style:'truck',top:65.5,acc:25.5,grip:38},
+ {name:'Heron',desc:'Sticks to every corner',price:8000,paint:0x0f9c98,trim:0xffd23f,wing:2,top:66.5,acc:26,grip:41},
+ {name:'Grizzly',desc:'Muscle car, huge launch',price:15000,paint:0x2348a8,trim:0xfff3e0,style:'muscle',top:69,acc:30,grip:41.5},
+ {name:'Barracuda',desc:'Built for the straights',price:25000,paint:0xffb70f,trim:0x1c2b30,wing:0,top:72,acc:29.5,grip:43},
+ {name:'Osprey',desc:'Open-top, corners on rails',price:40000,paint:0xf4f1ea,trim:0xe2452f,style:'open',top:73,acc:32,grip:48},
+ {name:'Manta',desc:'Hypercar, the real top prize',price:70000,paint:0x7d2bd0,trim:0x15d6e0,style:'hyper',top:77,acc:34,grip:50},
  // everything maxed, endless nitro. op also keeps its times out of the records
- {name:'Overlord',desc:'Everything maxed, endless nitro',paint:0x0c0c12,trim:0xffbe18,style:'op',op:true,top:94,acc:52,grip:105,st:[1,1,1]}];
+ {name:'Overlord',desc:'Everything maxed, endless nitro',price:999999999,paint:0x0c0c12,trim:0xffbe18,style:'op',op:true,top:94,acc:52,grip:105}];
+// bars in the menu, out of the best car that can really be bought
+for(const c of CARS)c.st=[[c.top,54,77],[c.acc,10,34],[c.grip,20,50]].map(([v,a,b])=>Math.min(1,(v-a)/(b-a)));
 const RIVALS=[['Vega',0x2f5d9a,0xfff3e0,1],['Okoro',0xf4efe4,0xe2452f,0,'muscle'],['Lindqvist',0x7a2f6b,0xffd23f,0,'hyper'],['Tanaka',0x20282c,0xff7a3c,2],['Moreau',0x7fae3c,0x1c2b30,1,'hatch']];
 // Team names only. The colours are simple two-tone paint jobs, not the teams' real liveries or logos.
 const F1=[['McLaren',0xff7a0a,0x1c1d20],['Ferrari',0xd3141f,0xfff3e0],['Red Bull',0x1b2c66,0xf0b81c],['Mercedes',0xb4bec4,0x11a398],['Aston Martin',0x0b6353,0xc9e24b],['Alpine',0x1a78cf,0xf48cc2],['Williams',0x123f9f,0x62c6f5],['Racing Bulls',0xeaeef5,0x2846ba],['Audi',0x33363b,0xe03425],['Haas',0xdfe1e4,0xc4212c],['Cadillac',0x17191c,0xdadde2]];

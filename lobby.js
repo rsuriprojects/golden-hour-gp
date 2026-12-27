@@ -2,13 +2,13 @@
 'use strict';
 const Lobby={open:false};
 {
-const $=i=>document.getElementById(i),VER=1,MAX=6,ABC='BCDFGHJKLMNPQRSTVWXZ',CAN=/(^|\.)github\.io$|^localhost$|^127\./.test(location.hostname);
+const $=i=>document.getElementById(i),VER=2,MAX=6,ABC='BCDFGHJKLMNPQRSTVWXZ',CAN=/(^|\.)github\.io$|^localhost$|^127\./.test(location.hostname);
 let net=null,host=false,code='',room=null,hostId='',players=new Map,banned=new Set,timer=0,seenHost=0,off=0,rtt=1e9,race=null,st='lobby',tries=0,bots=true,ready=new Set,lastRoom='',lock=null,busy=false;
 const save=()=>game.save,now=()=>performance.now()/1000,hostNow=()=>now()+off;
 const clean=s=>String(s==null?'':s).replace(/[^\p{L}\p{N} _.'!-]/gu,'').replace(/\s+/g,' ').trim().slice(0,12);
 const int=(v,a,b)=>typeof v==='number'&&isFinite(v)?Math.max(a,Math.min(b,Math.round(v))):a;
 const note=t=>{$('lnote').textContent=t||''};
-const mine=()=>{const s=save(),car=CARS[s.car]&&!CARS[s.car].op?s.car:0;return{name:clean(s.nick)||'Player',gt:car,f1:s.team.f1|0,stock:s.team.stock|0}};
+const mine=()=>{const s=save(),car=CARS[s.car]&&game.owned(s.car)&&!CARS[s.car].op?s.car:0;return{name:clean(s.nick)||'Player',gt:car,f1:s.team.f1|0,stock:s.team.stock|0}};
 const pickOf=(p,m)=>m===0?int(p.gt,0,CARS.length-1):m===1?int(p.f1,0,F1.length-1):int(p.stock,0,CUP.length-1);
 const pickName=(p,m)=>m===0?CARS[pickOf(p,0)].name:(m===1?F1:CUP)[pickOf(p,m)][0];
 
@@ -37,7 +37,7 @@ function got(m,direct){if(!net)return;const t=now();
  if(m.k==='s'){if(race&&race.on&&m.r===race.id)game.netTake(m.f,m.t,m.c);const p=players.get(m.f);if(p)p.at=t;if(m.f===hostId)seenHost=t;return}
  if(host){
   if(m.k==='who')return cast(true);
-  if(m.k==='hi'){if(banned.has(m.f))return net.send({k:'no',why:'out'},m.f);if(m.v!==VER)return net.send({k:'no',why:'old'},m.f);let p=players.get(m.f);const nu=!p;if(nu&&players.size>=MAX)return net.send({k:'no',why:'full'},m.f);const q=m.p&&typeof m.p==='object'?m.p:{};p={name:clean(q.name)||'Player',gt:int(q.gt,0,99),f1:int(q.f1,0,99),stock:int(q.stock,0,99),st:m.st==='race'?'race':'lobby',x:Math.max(-1,Math.min(4,+m.x||0)),at:t};players.set(m.f,p);cast(nu)}
+  if(m.k==='hi'){if(banned.has(m.f))return net.send({k:'no',why:'out'},m.f);if(m.v!==VER)return net.send({k:'no',why:'old'},m.f);let p=players.get(m.f);const nu=!p;if(nu&&players.size>=MAX)return net.send({k:'no',why:'full'},m.f);const q=m.p&&typeof m.p==='object'?m.p:{};p={name:clean(q.name)||'Player',gt:int(q.gt,0,99),f1:int(q.f1,0,99),stock:int(q.stock,0,99),st:m.st==='race'?'race':'lobby',x:Math.max(-1,Math.min(20,+m.x||0)),at:t};players.set(m.f,p);cast(nu)}
   else if(m.k==='bye'){gone(m.f)}
   else if(m.k==='rdy'&&race&&m.r===race.id){ready.add(m.f);tryGo()}
   else if(m.k==='tick')net.linked(m.f)?net.fast({k:'tock',a:m.a,b:t,for:m.f}):net.send({k:'tock',a:m.a,b:t},m.f);
@@ -73,7 +73,7 @@ function begunBy(){if(!host||race||busy)return;const t=[...players.values()];if(
 function tryGo(force){if(!host||!race||race.msg||!race.told)return;if(!force&&[...players.keys()].some(id=>race.cars.some(c=>c.id===id)&&!ready.has(id)))return;
  race.t0=hostNow()+5.2;race.msg={k:'race',r:race.id,mode:race.mode,track:race.track,x:race.x,c:race.cars,t0:race.t0};net.send(race.msg);arm()}
 function begun(m){// a guest hears about a race, first without and then with its start time
- if(!race||race.id!==m.r){if(race||st!=='lobby'||typeof m.r!=='string'||!Array.isArray(m.c))return;const mode=int(m.mode,0,2),M=game.MODES[mode];const cars=m.c.slice(0,M.n).map((c,i)=>({g:int(c.g,0,11),id:String(c.id).slice(0,20),h:c.h?1:0,nm:c.h?clean(c.nm)||'Player':String(c.nm).slice(0,28),k:int(c.k,0,20),sl:int(c.sl,0,11),sk:c.sk,ag:c.ag}));if(!cars.some(c=>c.h&&c.id===net.id)||M.tracks.indexOf(m.track)<0)return;race={id:m.r,mode,track:m.track,cars,x:Math.max(-1,Math.min(4,+m.x||0)),made:now()};note('Getting ready...');tick()}
+ if(!race||race.id!==m.r){if(race||st!=='lobby'||typeof m.r!=='string'||!Array.isArray(m.c))return;const mode=int(m.mode,0,2),M=game.MODES[mode];const cars=m.c.slice(0,M.n).map((c,i)=>({g:int(c.g,0,11),id:String(c.id).slice(0,20),h:c.h?1:0,nm:c.h?clean(c.nm)||'Player':String(c.nm).slice(0,28),k:int(c.k,0,20),sl:int(c.sl,0,11),sk:c.sk,ag:c.ag}));if(!cars.some(c=>c.h&&c.id===net.id)||M.tracks.indexOf(m.track)<0)return;race={id:m.r,mode,track:m.track,cars,x:Math.max(-1,Math.min(20,+m.x||0)),made:now()};note('Getting ready...');tick()}
  if(typeof m.t0==='number'&&!race.t0){race.t0=m.t0;arm()}}
 function arm(){const id=race.id;const wait=()=>{if(!race||race.id!==id||race.on)return;const left=race.t0-hostNow();if(left>3.55)return setTimeout(wait,Math.max(10,Math.min(400,(left-3.5)*1000)));if(!race.told||!game.goTo(race.mode,race.track)){if(left>-8)return setTimeout(wait,200);race=null;return note('That race started without you. You are in for the next one.')}go()};wait()}
 function go(){const R=race;R.on=true;st='race';note('');game.netStart({host,x:R.x,clock:()=>hostNow()-R.t0,left:()=>R.t0-hostNow(),send:(t,c)=>net&&net.fast({k:'s',r:R.id,t:Math.round(t*1000)/1000,c}),over:back,quit:shut,
@@ -91,21 +91,21 @@ function view(){const on=!!net&&!!(host||room);$('lentry').hidden=on||splitOn;$(
  seg($('lmode'),game.MODES.map((m,i)=>[i,m.name]),mode,i=>{if(!race&&!game.busy){game.goTo(i,game.MODES[i].tracks.includes(save().track)?save().track:game.MODES[i].tracks[0]);setTimeout(()=>cast(true),30)}});
  seg($('ltrk'),M.tracks.map(i=>[i,TRACKS[i].name]),track,i=>{if(!race&&!game.busy){game.goTo(mode,i);setTimeout(()=>cast(true),30)}});$('ltrk').className='seg '+(M.tracks.length>2?'three':'one');
  seg($('lbots'),[[true,'Fill with bots'],[false,'No bots']],host?bots:room.bots,v=>{bots=v;cast(true)});
- $('lcar').textContent=pickName(mine(),mode);const some=ps.some(([id,p])=>id!==net.id&&p.st==='race');$('lstart').hidden=!host;$('lstart').disabled=!!race||some;$('lstart').textContent=race?'Getting ready':some?'Waiting for racers':'Start race';$('lwait').hidden=host;$('lwait').textContent=race?'Getting ready...':ps.some(([id,p])=>id===hostId&&p.st==='race')?'A race is on. You are in for the next one.':'Waiting for the host to start.'}
-function change(d){if(race)return;const m=host?game.mode:room.mode;if(game.mode!==m||game.busy)return;do game.pick(d);while(m===0&&CARS[save().car].op);host?cast(true):(hello(),view())}
+ $('lcar').textContent=pickName(mine(),mode);$('lfair').hidden=mode!==0;const some=ps.some(([id,p])=>id!==net.id&&p.st==='race');$('lstart').hidden=!host;$('lstart').disabled=!!race||some;$('lstart').textContent=race?'Getting ready':some?'Waiting for racers':'Start race';$('lwait').hidden=host;$('lwait').textContent=race?'Getting ready...':ps.some(([id,p])=>id===hostId&&p.st==='race')?'A race is on. You are in for the next one.':'Waiting for the host to start.'}
+function change(d){if(race)return;const m=host?game.mode:room.mode;if(game.mode!==m||game.busy)return;m===0?game.pickOwned(d,true):game.pick(d);host?cast(true):(hello(),view())}
 async function share(){const url=location.origin+location.pathname.replace(/index\.html$/,'')+'#'+code,text='Race me in Golden Hour GP. Lobby code '+code;try{if(navigator.share)return await navigator.share({text,url});await navigator.clipboard.writeText(text+': '+url);note('Invite copied. Paste it to a friend.')}catch(e){if(e&&e.name!=='AbortError')note('Tell your friends the code '+code+'.')}}
 /* ---------- split screen setup ---------- */
 let splitOn=false,sbots=true;
 // each player's pick, by mode; player 1 shares the menu's choice
 const pick2=()=>save().p2||(save().p2={gt:1,f1:1,stock:1}),listOf=m=>m===0?CARS.map(c=>c.name):(m===1?F1:CUP).map(t=>t[0]);
-const picks=()=>{const m=game.mode,k=game.MODES[m].id,n=listOf(m).length,s=save();return[(m===0?s.car:s.team[k]|0)%n,(pick2()[k]|0)%n]};
+const picks=()=>{const m=game.mode,k=game.MODES[m].id,n=listOf(m).length,s=save(),b=(pick2()[k]|0)%n;return[(m===0?s.car:s.team[k]|0)%n,m===0&&!game.owned(b)?0:b]};
 function splitView(){const m=game.mode,M=game.MODES[m],P=picks(),L=listOf(m);
  const seg=(el,list,cur,f)=>el.replaceChildren(...list.map(([v,t])=>{const b=document.createElement('button');b.textContent=t;b.setAttribute('aria-pressed',v===cur);b.onclick=()=>f(v);return b})),go=(a,b)=>{if(game.busy)return;game.goTo(a,b);const w=setInterval(()=>{if(game.busy)return;if(game.goTo(a,b)){clearInterval(w);if(splitOn)splitView()}},120)};
  seg($('smode'),game.MODES.map((q,i)=>[i,q.name]),m,i=>{const T=game.MODES[i].tracks;go(i,T.includes(save().track)?save().track:T[0])});seg($('strk'),M.tracks.map(i=>[i,TRACKS[i].name]),save().track,i=>go(m,i));$('strk').className='seg '+(M.tracks.length>2?'three':'one');
  seg($('sbots'),[[true,'With bots'],[false,'Just us two']],sbots,v=>{sbots=v;splitView()});
  for(const i of[0,1]){const e=$('p'+(i+1)+'c');e.textContent=L[P[i]];e.classList.toggle('long',L[P[i]].length>14)}
  $('show').textContent=matchMedia('(hover:hover) and (pointer:fine)').matches?'Player 1 uses A, D, J and I. Player 2 uses the arrow keys.':'Hold it sideways to sit side by side, or upright to sit face to face.'}
-function splitPick(who,d){if(game.busy)return;const m=game.mode,k=game.MODES[m].id,n=listOf(m).length;if(who===0)game.pick(d);else{pick2()[k]=((pick2()[k]|0)+d+n)%n;game.store()}splitView()}
+function splitPick(who,d){if(game.busy)return;const m=game.mode,k=game.MODES[m].id,n=listOf(m).length;if(who===0)m===0?game.pickOwned(d):game.pick(d);else{let i=picks()[1];do i=(i+d+n)%n;while(m===0&&!game.owned(i));pick2()[k]=i;game.store()}splitView()}
 for(const i of[0,1]){$('p'+(i+1)+'l').onclick=()=>splitPick(i,-1);$('p'+(i+1)+'r').onclick=()=>splitPick(i,1)}
 $('sgo').onclick=()=>{if(!game.busy)game.splitStart({bots:sbots,picks:picks()})};
 Object.defineProperties(Lobby,Object.getOwnPropertyDescriptors({screen:openScreen,view,get code(){return code},get net(){return net},get host(){return host},get race(){return race},get rtt(){return rtt},get off(){return off},get players(){return players},create,join,leave,start:begunBy}));

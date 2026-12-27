@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <title>Golden Hour GP</title>
-<meta name="claude:search" content="A fan-made 3D arcade racing game for phones with street, F1 and NASCAR style modes and an online lobby where friends join with a 4-letter code. Pick one of nine cars or a team and race computer rivals that adapt to your skill around a sunset island circuit, a snowy mountain pass at dusk, a New Year's Eve city full of fireworks or a banked desert oval, with tunnels, bridges, a beach and a ski village. Touch controls with drifting and nitro, minimap, lap times, music and sound. Two people can also share one device in split screen. Works upright or sideways, and with a keyboard.">
+<meta name="claude:search" content="A fan-made 3D arcade racing game for phones with street, F1 and NASCAR style modes and an online lobby where friends join with a 4-letter code. Win races to earn coins and unlock nine cars, or pick a team and race computer rivals that adapt to your skill around a sunset island circuit, a snowy mountain pass at dusk, a New Year's Eve city full of fireworks or a banked desert oval, with tunnels, bridges, a beach and a ski village. Touch controls with drifting and nitro, minimap, lap times, music and sound. Two people can also share one device in split screen. Works upright or sideways, and with a keyboard.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Hour GP"><meta name="theme-color" content="#0d3340">
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-192.png">
@@ -46,12 +46,16 @@ button:focus-visible{outline:3px solid var(--sun);outline-offset:3px}
 #fan{margin:4px 0 0;text-align:center;font-size:14px;color:#a9c4c4}
 #mode{margin-bottom:8px}#mode button{font:italic 800 21px/1 "Barlow Condensed","Arial Narrow",sans-serif}#lvl{display:grid;grid-template-columns:auto 1fr;gap:6px 10px;align-items:baseline;margin:12px 0 14px;font-size:18px}#lvl b{font:italic 800 24px/1 "Barlow Condensed","Arial Narrow",sans-serif}#lvl small{font-size:15px;color:#cfe3e2;text-align:right}#lvl i{grid-column:1/3;height:8px;border-radius:4px;background:#ffffff24;overflow:hidden}#lvl s{display:block;height:100%;background:var(--coral)}
 @media(max-width:350px){.carrow b{font-size:25px}.seg button{height:40px}#menu h1{font-size:40px}}
+#coins{position:absolute;top:calc(16px + var(--t));right:calc(18px + var(--r));display:flex;align-items:center;gap:7px;background:#0d3340d9;border-radius:20px;padding:6px 14px 6px 8px;font-size:21px;line-height:1}#coins i,#rcoin i{width:20px;height:20px;border-radius:50%;background:var(--sun);border:3px solid #d99a10;flex:none}
+#gos .go.buy{background:var(--sun);color:var(--deep);font-size:21px}#gos .go:disabled{background:#ffffff24;color:#cfe3e2}
 #best{margin:10px 0 0;text-align:center;font-size:16px;color:#cfe3e2}
 @media(orientation:landscape){#menu{flex-direction:row;align-items:center;gap:20px}#menu h1{font-size:min(8vw,15vh)}#menu header{align-self:flex-start}.panel{flex:0 0 min(46vw,380px);align-self:center;padding:12px 14px}
 @media(max-height:400px){.stats{margin:6px 0;gap:0 12px;font-size:15px}.seg button{height:36px}.carrow button{height:40px}.seg{margin-bottom:8px}.go{height:48px}#best{margin-top:6px}}}
 @media(max-height:620px){#menu{padding-top:calc(8px + var(--t));padding-bottom:calc(8px + var(--b))}.panel{padding:10px 14px}#mode,#menu .seg{margin-bottom:6px}#menu .seg button,.carrow button{height:36px}.carrow b{font-size:24px}.carrow small{font-size:14px;line-height:1.1;display:block}.stats{margin:5px 0;gap:0 12px;font-size:15px}#lvl{margin:5px 0 8px;gap:3px 10px;font-size:16px}#lvl b{font-size:20px}#lvl small{font-size:13px}#lvl i{height:6px}#menu .go{height:46px}#best{margin-top:5px;font-size:14px}#fan{font-size:12px;margin-top:2px}}
 </style>
+<script>if(/iPad/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1))document.documentElement.classList.add('ipad')</script>
 <div id="menu" hidden>
+<div id="coins" aria-label="Coins"><i></i><span class="num" id="cn">0</span></div>
 <header><h1>Golden<br>Hour GP</h1><p id="sub"></p><p id="off" role="status" style="margin:4px 0 0;font-size:16px;text-shadow:0 1px 8px #0d3340"></p></header>
 <div class="panel">
 <div class="seg" id="mode"></div>
@@ -90,6 +94,12 @@ button:focus-visible{outline:3px solid var(--sun);outline-offset:3px}
 kbd{display:none;font:600 16px/1 "Barlow Condensed","Arial Narrow",sans-serif;border:2px solid #fff8ec99;border-radius:5px;padding:3px 7px;margin:5px auto 0;width:max-content}.pc kbd{display:block}#pad kbd{margin:0;font-size:20px;pointer-events:none}.pc #pad svg{display:none}
 #tip{position:absolute;left:12px;right:12px;top:calc(166px + var(--t));text-align:center;font-size:18px}
 @media(orientation:landscape){#tip{bottom:auto;top:calc(12px + var(--t));left:140px;right:200px;font-size:17px}}
+/* iPad only: bigger driving buttons and menus */
+.ipad #hud .act{width:148px;height:148px;font-size:35px}.ipad #nitro{right:calc(26px + var(--r));bottom:calc(120px + var(--b))}.ipad #drift{right:calc(186px + var(--r));bottom:calc(34px + var(--b))}
+.ipad #pad{width:min(44vw,400px);height:184px;border-radius:30px;left:calc(24px + var(--l));bottom:calc(34px + var(--b));padding:0 26px}.ipad #pad svg{width:58px;height:58px}.ipad #knob{width:12px;margin-left:-6px}
+.ipad #pause{width:72px;height:72px;border-radius:18px}.ipad #pause i{width:24px;height:27px;border-width:0 8px}
+.ipad .panel{zoom:1.3}.ipad #coins{zoom:1.3}
+@media(orientation:portrait){.ipad #spd{bottom:calc(290px + var(--b))}}
 </style>
 <div id="hud" hidden>
 <div id="tl"><span id="pos"></span><div id="lap"></div><div class="num" id="time"></div><small class="num" id="last"></small></div>
@@ -119,8 +129,10 @@ kbd{display:none;font:600 16px/1 "Barlow Condensed","Arial Narrow",sans-serif;bo
 .over h2{margin:0 0 10px;font:italic 800 44px/1 "Barlow Condensed","Arial Narrow",sans-serif}
 .alt{display:block;width:100%;height:48px;border-radius:12px;background:#ffffff1c;margin-top:8px;font-size:19px}
 #rows{display:grid;gap:3px;margin-bottom:12px}#rows div{display:grid;grid-template-columns:26px 1fr auto;padding:5px 10px;border-radius:7px}#rows .me{background:var(--sun);color:var(--deep)}
-#rnote{margin:0 0 12px;color:#cfe3e2}
-@media(max-height:420px){#rows{grid-template-columns:1fr 1fr;grid-template-rows:repeat(var(--n,3),auto);grid-auto-flow:column}.over .panel{max-width:600px}.over h2{font-size:32px}}
+#rnote{margin:0 0 10px;color:#cfe3e2}#rcoin{display:grid;grid-template-columns:20px auto 1fr;gap:3px 9px;align-items:center;background:#ffffff17;border-radius:10px;padding:8px 12px;margin-bottom:10px}#rcoin b{font:italic 800 28px/1 "Barlow Condensed","Arial Narrow",sans-serif;color:var(--sun)}#rcoin small{font-size:15px;line-height:1.15;color:#cfe3e2}
+@media(max-height:420px){#rows{grid-template-columns:1fr 1fr;grid-template-rows:repeat(var(--n,3),auto);grid-auto-flow:column}.over .panel{max-width:600px}.over h2{font-size:32px}.over{padding-top:8px;padding-bottom:8px}#rnote,#rcoin{margin-bottom:6px}#rcoin{padding:4px 12px}#res .panel,#pmenu .panel{display:grid;grid-template-columns:1fr 1fr;gap:0 10px}#res .panel>:not(button),#pmenu h2,#resume{grid-column:1/-1}#res .panel>button{align-self:start;margin-top:10px;height:48px}}
+@media(orientation:landscape){#coins{right:auto;top:auto;left:calc(18px + var(--l));bottom:calc(16px + var(--b))}}
+@media(max-width:350px){.over h2{font-size:32px}}
 </style>
 <style>
 #gos{display:flex;gap:8px}#gos .go{flex:1.25}#gos #friends{flex:1;background:var(--sun);color:var(--deep);font-size:22px}
@@ -135,14 +147,14 @@ input{font:600 20px/1.2 "Barlow Condensed","Arial Narrow",sans-serif;color:var(-
 </style>
 <div id="lobby" class="over" hidden><div class="panel">
 <div id="lentry"><h2>Race friends</h2><div id="lonline"><label for="nick">Your nickname</label><input id="nick" maxlength="12" autocomplete="off" autocorrect="off" spellcheck="false">
-<div class="lrow" style="grid-template-columns:1fr"><button class="go" id="lmake">Make a lobby</button></div><p class="or">Got a code from a friend?</p><div class="lrow" style="margin-top:0"><input id="lin" maxlength="4" autocomplete="off" autocorrect="off" autocapitalize="characters" spellcheck="false" aria-label="Lobby code" placeholder="Code"><button class="go" id="ljoin">Join</button></div><p>Needs internet. Use a nickname, not your full name.</p></div><p class="or">Two players, one screen. Works with no internet.</p><button class="go" id="lsame">Split screen</button></div>
+<div class="lrow" style="grid-template-columns:1fr"><button class="go" id="lmake">Make a lobby</button></div><p class="or">Got a code from a friend?</p><div class="lrow" style="margin-top:0"><input id="lin" maxlength="4" autocomplete="off" autocorrect="off" autocapitalize="characters" spellcheck="false" aria-label="Lobby code" placeholder="Code"><button class="go" id="ljoin">Join</button></div><p>Needs internet. Use a nickname, not your full name.</p></div><p hidden class="or">Two players, one screen. Works with no internet.</p><button class="go" id="lsame" hidden>Split screen</button></div>
 <div id="lsplit" hidden><h2>Split screen</h2><div class="seg" id="smode"></div><div class="seg" id="strk"></div><div class="seg" id="sbots"></div><div class="who"><span>Player 1</span><div class="lpick"><button id="p1l" aria-label="Player 1 previous car"><svg viewBox="0 0 24 24"><path d="M15 4 7 12l8 8"/></svg></button><b id="p1c"></b><button id="p1r" aria-label="Player 1 next car"><svg viewBox="0 0 24 24"><path d="m9 4 8 8-8 8"/></svg></button></div></div><div class="who"><span>Player 2</span><div class="lpick"><button id="p2l" aria-label="Player 2 previous car"><svg viewBox="0 0 24 24"><path d="M15 4 7 12l8 8"/></svg></button><b id="p2c"></b><button id="p2r" aria-label="Player 2 next car"><svg viewBox="0 0 24 24"><path d="m9 4 8 8-8 8"/></svg></button></div></div><button class="go" id="sgo">Start race</button><p id="show"></p></div>
 <div id="lroom" hidden><div class="lhead"><div><small>Lobby code</small><span id="lcode"></span></div><button id="lshare">Invite</button></div><div id="plist"></div><div class="seg" id="lmode"></div><div class="seg" id="ltrk"></div><div class="seg" id="lbots"></div>
 <div class="lpick"><button id="lprev" aria-label="Previous car"><svg viewBox="0 0 24 24"><path d="M15 4 7 12l8 8"/></svg></button><b id="lcar"></b><button id="lnext" aria-label="Next car"><svg viewBox="0 0 24 24"><path d="m9 4 8 8-8 8"/></svg></button></div>
-<button class="go" id="lstart">Start race</button><p id="lwait"></p><button class="alt" id="lleave">Leave the lobby</button></div>
+<p id="lfair" style="text-align:center;margin:-4px 0 8px">Online, every car drives the same.</p><button class="go" id="lstart">Start race</button><p id="lwait"></p><button class="alt" id="lleave">Leave the lobby</button></div>
 <p id="lnote" role="status"></p><button class="alt" id="lback">Back</button></div></div>
-<div id="pmenu" class="over" hidden><div class="panel"><h2 id="ph">Paused</h2><button class="go" id="resume">Keep racing</button><button class="alt" id="restart">Restart race</button><button class="alt" id="mus"></button><button class="alt" id="snd"></button><button class="alt" id="full">Full screen</button><button class="alt" id="quit">Back to menu</button></div></div>
-<div id="res" class="over" hidden><div class="panel"><h2 id="rh"></h2><p id="rnote"></p><div id="rows" class="num"></div><button class="go" id="again">Race again</button><button class="alt" id="rmenu">Change car</button></div></div>
+<div id="pmenu" class="over" hidden><div class="panel"><h2 id="ph">Paused</h2><button class="go" id="resume">Keep racing</button><button class="alt" id="restart">Restart race</button><button class="alt" id="mus"></button><button class="alt" id="snd"></button><button class="alt" id="sav"></button><button class="alt" id="full">Full screen</button><button class="alt" id="quit">Back to menu</button></div></div>
+<div id="res" class="over" hidden><div class="panel"><h2 id="rh"></h2><p id="rnote"></p><div id="rcoin" hidden><i></i><b class="num" id="rsum"></b><small id="rwhy"></small></div><div id="rows" class="num"></div><button class="go" id="again">Race again</button><button class="alt" id="rmenu">Change car</button></div></div>
 
 <script src="three.min.js"></script>
 <script>window.THREE||document.write('<script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"><\/script>')</script>
