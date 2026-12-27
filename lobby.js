@@ -2,13 +2,13 @@
 'use strict';
 const Lobby={open:false};
 {
-const $=i=>document.getElementById(i),VER=2,MAX=6,ABC='BCDFGHJKLMNPQRSTVWXZ',CAN=/(^|\.)github\.io$|^localhost$|^127\./.test(location.hostname);
+const $=i=>document.getElementById(i),VER=3,MAX=6,ABC='BCDFGHJKLMNPQRSTVWXZ',CAN=/(^|\.)github\.io$|^localhost$|^127\./.test(location.hostname);
 let net=null,host=false,code='',room=null,hostId='',players=new Map,banned=new Set,timer=0,seenHost=0,off=0,rtt=1e9,race=null,st='lobby',tries=0,bots=true,ready=new Set,lastRoom='',lock=null,busy=false;
 const save=()=>game.save,now=()=>performance.now()/1000,hostNow=()=>now()+off;
 const clean=s=>String(s==null?'':s).replace(/[^\p{L}\p{N} _.'!-]/gu,'').replace(/\s+/g,' ').trim().slice(0,12);
 const int=(v,a,b)=>typeof v==='number'&&isFinite(v)?Math.max(a,Math.min(b,Math.round(v))):a;
 const note=t=>{$('lnote').textContent=t||''};
-const mine=()=>{const s=save(),car=CARS[s.car]&&game.owned(s.car)&&!CARS[s.car].op?s.car:0;return{name:clean(s.nick)||'Player',gt:car,f1:s.team.f1|0,stock:s.team.stock|0}};
+const mine=()=>{const s=save(),car=CARS[s.car]&&!CARS[s.car].op?s.car:0;return{name:clean(s.nick)||'Player',gt:car,f1:s.team.f1|0,stock:s.team.stock|0}};
 const pickOf=(p,m)=>m===0?int(p.gt,0,CARS.length-1):m===1?int(p.f1,0,F1.length-1):int(p.stock,0,CUP.length-1);
 const pickName=(p,m)=>m===0?CARS[pickOf(p,0)].name:(m===1?F1:CUP)[pickOf(p,m)][0];
 
@@ -91,21 +91,21 @@ function view(){const on=!!net&&!!(host||room);$('lentry').hidden=on||splitOn;$(
  seg($('lmode'),game.MODES.map((m,i)=>[i,m.name]),mode,i=>{if(!race&&!game.busy){game.goTo(i,game.MODES[i].tracks.includes(save().track)?save().track:game.MODES[i].tracks[0]);setTimeout(()=>cast(true),30)}});
  seg($('ltrk'),M.tracks.map(i=>[i,TRACKS[i].name]),track,i=>{if(!race&&!game.busy){game.goTo(mode,i);setTimeout(()=>cast(true),30)}});$('ltrk').className='seg '+(M.tracks.length>2?'three':'one');
  seg($('lbots'),[[true,'Fill with bots'],[false,'No bots']],host?bots:room.bots,v=>{bots=v;cast(true)});
- $('lcar').textContent=pickName(mine(),mode);$('lfair').hidden=mode!==0;const some=ps.some(([id,p])=>id!==net.id&&p.st==='race');$('lstart').hidden=!host;$('lstart').disabled=!!race||some;$('lstart').textContent=race?'Getting ready':some?'Waiting for racers':'Start race';$('lwait').hidden=host;$('lwait').textContent=race?'Getting ready...':ps.some(([id,p])=>id===hostId&&p.st==='race')?'A race is on. You are in for the next one.':'Waiting for the host to start.'}
-function change(d){if(race)return;const m=host?game.mode:room.mode;if(game.mode!==m||game.busy)return;m===0?game.pickOwned(d,true):game.pick(d);host?cast(true):(hello(),view())}
+ $('lcar').textContent=pickName(mine(),mode);const some=ps.some(([id,p])=>id!==net.id&&p.st==='race');$('lstart').hidden=!host;$('lstart').disabled=!!race||some;$('lstart').textContent=race?'Getting ready':some?'Waiting for racers':'Start race';$('lwait').hidden=host;$('lwait').textContent=race?'Getting ready...':ps.some(([id,p])=>id===hostId&&p.st==='race')?'A race is on. You are in for the next one.':'Waiting for the host to start.'}
+function change(d){if(race)return;const m=host?game.mode:room.mode;if(game.mode!==m||game.busy)return;do game.pick(d);while(m===0&&CARS[save().car].op);host?cast(true):(hello(),view())}
 async function share(){const url=location.origin+location.pathname.replace(/index\.html$/,'')+'#'+code,text='Race me in Golden Hour GP. Lobby code '+code;try{if(navigator.share)return await navigator.share({text,url});await navigator.clipboard.writeText(text+': '+url);note('Invite copied. Paste it to a friend.')}catch(e){if(e&&e.name!=='AbortError')note('Tell your friends the code '+code+'.')}}
 /* ---------- split screen setup ---------- */
 let splitOn=false,sbots=true;
 // each player's pick, by mode; player 1 shares the menu's choice
 const pick2=()=>save().p2||(save().p2={gt:1,f1:1,stock:1}),listOf=m=>m===0?CARS.map(c=>c.name):(m===1?F1:CUP).map(t=>t[0]);
-const picks=()=>{const m=game.mode,k=game.MODES[m].id,n=listOf(m).length,s=save(),b=(pick2()[k]|0)%n;return[(m===0?s.car:s.team[k]|0)%n,m===0&&!game.owned(b)?0:b]};
+const picks=()=>{const m=game.mode,k=game.MODES[m].id,n=listOf(m).length,s=save();return[(m===0?s.car:s.team[k]|0)%n,(pick2()[k]|0)%n]};
 function splitView(){const m=game.mode,M=game.MODES[m],P=picks(),L=listOf(m);
  const seg=(el,list,cur,f)=>el.replaceChildren(...list.map(([v,t])=>{const b=document.createElement('button');b.textContent=t;b.setAttribute('aria-pressed',v===cur);b.onclick=()=>f(v);return b})),go=(a,b)=>{if(game.busy)return;game.goTo(a,b);const w=setInterval(()=>{if(game.busy)return;if(game.goTo(a,b)){clearInterval(w);if(splitOn)splitView()}},120)};
  seg($('smode'),game.MODES.map((q,i)=>[i,q.name]),m,i=>{const T=game.MODES[i].tracks;go(i,T.includes(save().track)?save().track:T[0])});seg($('strk'),M.tracks.map(i=>[i,TRACKS[i].name]),save().track,i=>go(m,i));$('strk').className='seg '+(M.tracks.length>2?'three':'one');
  seg($('sbots'),[[true,'With bots'],[false,'Just us two']],sbots,v=>{sbots=v;splitView()});
  for(const i of[0,1]){const e=$('p'+(i+1)+'c');e.textContent=L[P[i]];e.classList.toggle('long',L[P[i]].length>14)}
  $('show').textContent=matchMedia('(hover:hover) and (pointer:fine)').matches?'Player 1 uses A, D, J and I. Player 2 uses the arrow keys.':'Hold it sideways to sit side by side, or upright to sit face to face.'}
-function splitPick(who,d){if(game.busy)return;const m=game.mode,k=game.MODES[m].id,n=listOf(m).length;if(who===0)m===0?game.pickOwned(d):game.pick(d);else{let i=picks()[1];do i=(i+d+n)%n;while(m===0&&!game.owned(i));pick2()[k]=i;game.store()}splitView()}
+function splitPick(who,d){if(game.busy)return;const m=game.mode,k=game.MODES[m].id,n=listOf(m).length;if(who===0)game.pick(d);else{pick2()[k]=((pick2()[k]|0)+d+n)%n;game.store()}splitView()}
 for(const i of[0,1]){$('p'+(i+1)+'l').onclick=()=>splitPick(i,-1);$('p'+(i+1)+'r').onclick=()=>splitPick(i,1)}
 $('sgo').onclick=()=>{if(!game.busy)game.splitStart({bots:sbots,picks:picks()})};
 Object.defineProperties(Lobby,Object.getOwnPropertyDescriptors({screen:openScreen,view,get code(){return code},get net(){return net},get host(){return host},get race(){return race},get rtt(){return rtt},get off(){return off},get players(){return players},create,join,leave,start:begunBy}));
