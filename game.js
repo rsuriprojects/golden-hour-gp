@@ -85,7 +85,7 @@ function fx(){
  const s=new THREE.BufferGeometry;s.setAttribute('position',new THREE.BufferAttribute(new Float32Array(SN*18),3).setUsage(THREE.DynamicDrawUsage));skid=new THREE.Mesh(s,new THREE.MeshBasicMaterial({color:0x100e0d,transparent:true,opacity:.42,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-3,polygonOffsetUnits:-3,side:THREE.DoubleSide}));skid.frustumCulled=false;scene.add(skid);
  const n=46,L=new Float32Array(n*6);streak=new THREE.LineSegments(new THREE.BufferGeometry,new THREE.LineBasicMaterial({color:0xfff1d8,transparent:true,opacity:0,depthWrite:false,fog:false}));for(let i=0;i<n;i++){const a=Math.random()*6.283,r=3+Math.random()*3;L.set([Math.cos(a)*r,Math.sin(a)*r,-Math.random()*40,Math.cos(a)*r,Math.sin(a)*r,0],i*6)}streak.geometry.setAttribute('position',new THREE.BufferAttribute(L,3));streak.frustumCulled=false;cam.add(streak);
 }
-function puff(x,y,z,vx,vy,vz,L,s,gr,c,a,g=0){const p=PD[pi++%PN];p.p.set(x,y,z);p.v.set(vx,vy,vz);p.t=0;p.L=L;p.s=s;p.gr=gr;p.c=c;p.a=a;p.g=g}
+function puff(x,y,z,vx,vy,vz,L,s,gr,c,a,g=0){if(W.wetU&&c[0]>.7&&c[0]<=1){c=[c[0]*.32,c[1]*.34,c[2]*.38];a*=.6;s*=.8;gr*=.75}const p=PD[pi++%PN];p.p.set(x,y,z);p.v.set(vx,vy,vz);p.t=0;p.L=L;p.s=s;p.gr=gr;p.c=c;p.a=a;p.g=g}
 function stepFx(dt){const G=parts.geometry.attributes;for(let i=0;i<PN;i++){const p=PD[i];p.t+=dt;const k=p.t/p.L;if(k<1){p.v.y-=p.g*dt;p.p.addScaledVector(p.v,dt)}G.position.setXYZ(i,p.p.x,k<1?p.p.y:-99,p.p.z);G.color.setXYZW(i,p.c[0],p.c[1],p.c[2],k<1?p.a*(1-k):0);G.size.setX(i,p.s+p.gr*p.t)}G.position.needsUpdate=G.color.needsUpdate=G.size.needsUpdate=true;
 }
 function streaks(dt){const c=V?V.c:me,cs=V?V.cs:camS;
@@ -214,6 +214,7 @@ function place(c,dt){const o=tr.at(c.s,oB),tb=Math.tan(o.b);c.y=o.y+c.d*tb;const
  M.flame.visible=!!(MD.drift&&(c.boost||c.mini>0));if(M.flame.visible)M.flame.scale.set(1,1,(c.boost?1:.55)*(.8+Math.random()*.5));
  const br=(c.ctl&&c.ctl.drift&&!c.auto)||acc<-7;M.tail.material.color.setRGB(br?3.2:1.1,br?.16:.06,br?.08:.03);
  if(!paused&&state!=='menu'&&dt>0){if(c.ctl){c.slip=Math.min(1,Math.abs(c.lat)/11);if((c.drift||c.slip>.55)&&c.v>10&&!off){mark(c);for(const u of[-1,1])if(Math.random()<.65)puff(c.x-Math.sin(c.h)*1.6+Math.cos(c.h)*u,c.y+.25,c.z-Math.cos(c.h)*1.6-Math.sin(c.h)*u,c.vx*.12+(Math.random()-.5)*2,.9+Math.random(),c.vz*.12+(Math.random()-.5)*2,.85,.7,2.6,[.95,.88,.8],.3)}else c.sk=null}else if(c.drift&&drivers().some(q=>Math.abs(c.prog-q.prog)<70)&&Math.random()<.4){const u=Math.random()<.5?-1:1;puff(c.x-Math.sin(c.h)*1.6+Math.cos(c.h)*u,c.y+.25,c.z-Math.cos(c.h)*1.6-Math.sin(c.h)*u,c.vx||0,.9,c.vz||0,.7,.6,2.3,[.95,.88,.8],.24)}
+  if(W.wetU&&c.v>22&&!tr.flag[o.i]&&Math.random()<.3&&(c.ctl||drivers().some(q=>Math.abs(c.prog-q.prog)<60))){const u=Math.random()<.5?-1:1;puff(c.x-Math.sin(c.h)*1.9+Math.cos(c.h)*u,c.y+.18,c.z-Math.cos(c.h)*1.9-Math.sin(c.h)*u,Math.sin(c.h)*c.v*.45,1.5+Math.random()*1.4,Math.cos(c.h)*c.v*.45,.38,.22,1.5,[.30,.34,.40],.10,3)}
   if(off&&Math.random()<.5&&tr.flag[o.i]===0)puff(c.x-Math.sin(c.h)*1.7+(Math.random()-.5)*1.6,c.y+.2,c.z-Math.cos(c.h)*1.7+(Math.random()-.5)*1.6,c.vx*.2,1.3+Math.random(),c.vz*.2,.7,.5,2.2,W.def.dust,.42)}}
 
 /* ---------- camera ---------- */
@@ -230,7 +231,7 @@ function camera(dt,snap){
  if(up<0)cam.rotateZ(Math.PI);
  const f=(por?70:54)+sp*8+(c.boost?12:c.mini>0?5:0);cs.fov=snap?f:lerp(cs.fov,f,1-Math.exp(-dt*5));cam.fov=cs.fov;cam.updateProjectionMatrix();
 }
-function light(dt){const zoom=state==='menu'?4:1,sc=W.sun.shadow.camera;if(sc.zoom!==zoom){sc.zoom=zoom;sc.updateProjectionMatrix()}const c=V?V.c:me,cs=V?V.cs:camS,o=tr.at(c.s,oA),t=state!=='menu'&&tr.flag[o.i]===1?1:0;const tunnel=cs.tun=lerp(cs.tun||0,t,1-Math.exp(-dt*6));const h0=W.def.hemi[2],d0=W.def.dir[1];W.hemi.intensity=lerp(h0,h0*.7,tunnel)+(W.flash?W.flash.v*(1-tunnel):0);W.sun.intensity=lerp(d0,d0*.06,tunnel);
+function light(dt){const zoom=state==='menu'?4:1,sc=W.sun.shadow.camera;if(sc.zoom!==zoom){sc.zoom=zoom;sc.updateProjectionMatrix()}const c=V?V.c:me,cs=V?V.cs:camS,o=tr.at(c.s,oA),t=state!=='menu'&&tr.flag[o.i]===1?1:0;const tunnel=cs.tun=lerp(cs.tun||0,t,1-Math.exp(-dt*6));W.inTun=tunnel;const h0=W.def.hemi[2],d0=W.def.dir[1];W.hemi.intensity=lerp(h0,h0*.7,tunnel)+(W.flash?W.flash.v*(1-tunnel):0);W.sun.intensity=lerp(d0,d0*.06,tunnel);
  const f=state==='menu'?0:34,q=124/W.sun.shadow.mapSize.x*4;let x=c.x+Math.sin(cs.yaw)*f,z=c.z+Math.cos(cs.yaw)*f;x=Math.round(x/q)*q;z=Math.round(z/q)*q;W.sun.target.position.set(x,c.y,z);W.sun.position.set(x+W.light.x*170,c.y+W.light.y*170,z+W.light.z*170);W.sun.target.updateMatrixWorld()}
 
 /* ---------- race flow ---------- */
@@ -337,8 +338,13 @@ function splitStop(){if(!SP)return;release();SP=null;VW[1].el.remove();VW=[P1];e
 let vdt=0;
 // keep the road visible: hide a car that sits right in front of the lens, and name tags that are too close to read
 function clear(own){for(const c of cars){if(!c.m)continue;const d=Math.hypot(c.x-cam.position.x,c.z-cam.position.z);c.m.g.visible=!c.gone&&(c===own||state==='menu'||d>4.6);if(c.tag)c.tag.visible=c!==own&&d>17}}
+// in the city the road is wet: with fancy graphics it mirrors the real street, otherwise painted mirror images of the lights do
+const mA0=new V3,mB0=new V3,mN=new V3;
+function mirror(){if(!W.wetU)return;const on=fancy();for(const m of W.wet||[])m.visible=!on;if(!on){W.wetU.wOn.value=0;return}
+ let o=tr.at(me.s+3,oA);mA0.set(o.x,o.y,o.z);o=tr.at(me.s+34,oA);mB0.set(o.x,o.y,o.z);const l=Math.max(1,Math.hypot(mB0.x-mA0.x,mB0.z-mA0.z)),k=(mB0.y-mA0.y)/l/l;mN.set(-(mB0.x-mA0.x)*k,1,-(mB0.z-mA0.z)*k).normalize();
+ const hide=[...W.dull,...W.wet,parts,skid,streak],pts=[];if(W.halo)pts.push({get value(){return W.halo.material.size},set value(v){W.halo.material.size=v}});if(W.fwU)pts.push(W.fwU.h);post.mirror(scene,cam,W.wetU,mA0,mN,hide,pts)}
 function draw(){
- if(!SP){clear(me);if(!(fancy()&&post.render(scene,cam,look())))R.render(scene,cam);return}
+ if(!SP){clear(me);mirror();if(!(fancy()&&post.render(scene,cam,look())))R.render(scene,cam);return}
  const W0=innerWidth,H0=innerHeight,menuOn=state==='menu';R.setScissorTest(true);
  for(const v of VW){V=v;cam.aspect=v.w/v.h;camera(vdt,snapV);light(vdt);streaks(vdt/2);W.tick(clock,cam);parts.material.uniforms.h.value=R.getPixelRatio()*v.h/(2*Math.tan(cam.fov*Math.PI/360));W.pxh=parts.material.uniforms.h.value;if(W.snowU)W.snowU.h.value=W.pxh;clear(v.c);R.setViewport(v.x,v.y,v.w,v.h);R.setScissor(v.x,v.y,v.w,v.h);R.render(scene,cam)}
  V=null;snapV=false;vdt=0;R.setScissorTest(false);R.setViewport(0,0,W0,H0)}
