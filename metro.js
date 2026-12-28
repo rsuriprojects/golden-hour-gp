@@ -70,8 +70,8 @@ function metro(W,scene,{put,p3,w,head,hAt,lam,def}){
    const o=new THREE.BufferGeometry;o.setAttribute('position',new THREE.Float32BufferAttribute(p,3));o.setAttribute('color',new THREE.Float32BufferAttribute(c,3));o.setAttribute('uv',new THREE.Float32BufferAttribute(u,2));return o};
   const END='\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n}',rip='float rp=.62+.38*sin(gl_FragCoord.y*.23+sin(gl_FragCoord.x*.031)*2.3);';
   const mk=(g,map,k)=>{const m=new THREE.Mesh(g,new THREE.ShaderMaterial({uniforms:{t:{value:map},k:{value:k}},vertexShader:'attribute vec3 color;varying vec3 c;varying vec2 u;varying float f;void main(){c=color;u=uv;vec4 p=modelViewMatrix*vec4(position,1.);f=exp(p.z/95.);gl_Position=projectionMatrix*p;}',fragmentShader:`uniform sampler2D t;uniform float k;varying vec3 c;varying vec2 u;varying float f;void main(){${rip}vec3 q=c${map?'*texture2D(t,u).rgb':''};gl_FragColor=vec4(q*k*f*rp,1.);${END}`,...on}));m.renderOrder=-2;m.matrixAutoUpdate=false;scene.add(m);(W.wet=W.wet||[]).push(m)};
-  mk(flip(gg,60),null,1.1);if(signs)mk(flip(signs[0],30),signs[1],1.15);if(shop.p.length){mk(flip(shg,60,-9),st2,.5);mk(flip(sng,60),st1,.9)}
-  for(const q of Q)if(q.p.length){const f=flip(q.geo(),62,-9,30);if(f.attributes.position.count)mk(f,we,.21)}
+  mk(flip(gg,24),null,1.1);if(signs)mk(flip(signs[0],30),signs[1],1.15);if(shop.p.length){mk(flip(shg,60,-9),st2,.5);mk(flip(sng,60),st1,.9)}
+  for(const q of Q)if(q.p.length){const f=flip(q.geo(),46,-9,30);if(f.attributes.position.count)mk(f,we,.21)}
   // long soft streaks under the street lamps
   const p=[],o=[],c=[];for(let i=0;i<halo.length;i+=3){const[k,d]=road(halo[i],halo[i+2]),h=halo[i+1]-tr.Y[k];if(d>45||h<1||h>60)continue;for(const[a,b]of[[-1,-1],[1,-1],[1,1],[-1,-1],[1,1],[-1,1]]){p.push(halo[i],tr.Y[k]*2-halo[i+1],halo[i+2]);o.push(a,b);c.push(hcol[i],hcol[i+1],hcol[i+2])}}
   const g=new THREE.BufferGeometry;g.setAttribute('position',new THREE.Float32BufferAttribute(p,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(o,2));g.setAttribute('color',new THREE.Float32BufferAttribute(c,3));

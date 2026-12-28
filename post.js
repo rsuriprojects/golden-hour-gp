@@ -13,10 +13,10 @@ function wetten(m,U,k){m.onBeforeCompile=s=>{Object.assign(s.uniforms,U,{wk:{val
   vec2 ring(vec2 p,float o){vec2 c=floor(p),f=fract(p)-.5;float h=fract(sin(dot(c,vec2(41.3,289.1))+o)*43758.5),t=fract(wT*1.3+h*7.),q=length(f+vec2(h-.5,fract(h*17.)-.5)*.5);return f/max(q,.02)*sin((q-t*.5)*52.)*smoothstep(.07,0.,abs(q-t*.45))*(1.-t);}
   `+s.fragmentShader.replace('#include <opaque_fragment>',`{vec3 V=cameraPosition-wP;float D=length(V);V/=D;
   float a=texture2D(nz,wP.xz/52.).r*.62+texture2D(nz,wP.xz/19.+.37).r*.38,pud=smoothstep(.485,.55,a);
-  vec2 r1=texture2D(nz,wP.xz*.42+vec2(wT*.06,wT*.045)).gb-.5,r2=texture2D(nz,wP.xz*.15-vec2(wT*.03,-wT*.05)).gb-.5,r3=texture2D(nz,wP.xz*.7).gb-.5;
-  vec2 n=mix(r3*.5+r2*.9,r1*.55+r2*.6,pud);if(D<34.)n+=(ring(wP.xz*.9,1.)+ring(wP.xz*1.35+.4,5.))*.16*(.35+.65*pud)*smoothstep(34.,12.,D);
   float F=.10+.90*pow(1.-clamp(V.y,0.,1.),3.2),w=mix(.34,1.,pud)*wk;outgoingLight*=mix(1.,mix(.62,.30,pud),wk);
-  vec3 c=vec3(.016,.020,.030);if(wOn>.5){vec4 q=wM*vec4(wP,1.);vec2 u=q.xy/q.w+n*vec2(.022,.11);float sp=mix(.075,.010,pud);
+  vec3 c=vec3(.016,.020,.030);if(wOn>.5){vec2 r1=texture2D(nz,wP.xz*.42+vec2(wT*.06,wT*.045)).gb-.5,r2=texture2D(nz,wP.xz*.15-vec2(wT*.03,-wT*.05)).gb-.5,r3=texture2D(nz,wP.xz*.7).gb-.5;
+  vec2 n=mix(r3*.5+r2*.9,r1*.55+r2*.6,pud);if(D<34.)n+=(ring(wP.xz*.9,1.)+ring(wP.xz*1.35+.4,5.))*.16*(.35+.65*pud)*smoothstep(34.,12.,D);
+   vec4 q=wM*vec4(wP,1.);vec2 u=q.xy/q.w+n*vec2(.022,.11);float sp=mix(.075,.010,pud);
    c=texture2D(tR,u).rgb*.28+(texture2D(tR,u+vec2(0.,sp*.4)).rgb+texture2D(tR,u-vec2(0.,sp*.4)).rgb)*.2+(texture2D(tR,u+vec2(0.,sp)).rgb+texture2D(tR,u-vec2(0.,sp)).rgb)*.16;}
   outgoingLight+=min(c,vec3(5.))*F*w*1.25;}
   #include <opaque_fragment>`)};m.customProgramCacheKey=()=>'wet';return m}
