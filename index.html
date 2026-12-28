@@ -173,7 +173,7 @@ input{font:600 20px/1.2 "Barlow Condensed","Arial Narrow",sans-serif;color:var(-
 // Save the whole game on the phone and say so in the menu.
 if('serviceWorker' in navigator&&window.caches){
  const off=document.getElementById('off'),sw=navigator.serviceWorker,had=!!sw.controller;
- const ready=async()=>{for(const k of await caches.keys())if(await (await caches.open(k)).match('saved')){off.textContent='Saved on this device. Works without WiFi.';return true}return false};
+ const ready=async()=>{for(const k of await caches.keys())if(k.startsWith('ghgp-')&&await (await caches.open(k)).match('saved')){off.textContent='Saved on this device. Works without WiFi.';return true}return false};
  ready().then(ok=>{if(!ok&&navigator.onLine)off.textContent='Saving for offline play...'});
  let n=0;const t=setInterval(async()=>{if(await ready()||++n>90){clearInterval(t);if(n>90&&!(await ready()))off.textContent=''}},1000);
  sw.register('sw.js',{updateViaCache:'none'}).then(reg=>{
