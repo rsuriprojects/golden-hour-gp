@@ -62,7 +62,7 @@ button:focus-visible{outline:3px solid var(--sun);outline-offset:3px}
 <div class="carrow"><button id="prev" aria-label="Previous car"><svg viewBox="0 0 24 24"><path d="M15 4 7 12l8 8"/></svg></button><div><b id="cname"></b><small id="cdesc"></small></div><button id="next" aria-label="Next car"><svg viewBox="0 0 24 24"><path d="m9 4 8 8-8 8"/></svg></button></div>
 <div class="stats" id="stats"><span>Top speed</span><i><s id="s0"></s></i><span>Acceleration</span><i><s id="s1"></s></i><span>Grip</span><i><s id="s2"></s></i></div>
 <div id="lvl"><span>Rival level <b class="num" id="lvn"></b></span><small id="lvt"></small><i><s id="lvb"></s></i></div>
-<div id="gos"><button class="go" id="go">Race</button><button class="go" id="prac">Practice</button><button class="go" id="friends">Friends</button></div>
+<button class="alt lnb" id="ln1"></button><div id="gos"><button class="go" id="go">Race</button><button class="go" id="prac">Practice</button><button class="go" id="friends">Friends</button></div>
 <p id="best"></p><p id="fan" hidden>Fan-made game. Not connected to F1, NASCAR or any team.</p>
 </div></div>
 
@@ -134,7 +134,7 @@ kbd{display:none;font:600 16px/1 "Barlow Condensed","Arial Narrow",sans-serif;bo
 @media(max-width:350px){.over h2{font-size:32px}}
 </style>
 <style>
-#gos{display:flex;gap:8px}#gos .go{flex:1.2}#gos #friends,#gos #prac{flex:1;background:var(--sun);color:var(--deep);font-size:21px;padding:0}#gos #prac{background:var(--ink)}#hud #pos.up{color:#7dffa0}#hud #pos.down{color:#ffb39d}
+.lnb{height:40px;margin:0 0 10px;font-size:18px}#pmenu .lnb{height:48px;margin:8px 0 0}@media(max-height:620px){#menu .lnb{height:34px;margin-bottom:6px;font-size:16px}}@media(max-height:365px){#menu .stats{display:none}}#gos{display:flex;gap:8px}#gos .go{flex:1.2}#gos #friends,#gos #prac{flex:1;background:var(--sun);color:var(--deep);font-size:21px;padding:0}#gos #prac{background:var(--ink)}#hud #pos.up{color:#7dffa0}#hud #pos.down{color:#ffb39d}
 input{font:600 20px/1.2 "Barlow Condensed","Arial Narrow",sans-serif;color:var(--deep);background:var(--ink);border:0;border-radius:10px;height:48px;padding:0 14px;width:100%;-webkit-user-select:text;user-select:text;touch-action:auto}input:focus{outline:3px solid var(--sun)}
 #lobby label{display:block;font-size:17px;margin:0 0 5px}#lobby h2{margin-bottom:8px}.lrow{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}.lrow .go{height:48px;font-size:23px}#lin{text-transform:uppercase;font-size:26px;text-align:center}
 .or{margin:14px 0 6px;color:#cfe3e2}#lobby p{margin:8px 0 0;font-size:16px;color:#cfe3e2}#lnote{color:var(--sun)!important;min-height:20px}
@@ -151,9 +151,9 @@ input{font:600 20px/1.2 "Barlow Condensed","Arial Narrow",sans-serif;color:var(-
 <div id="lsplit" hidden><h2>Split screen</h2><div class="seg" id="smode"></div><div class="seg" id="strk"></div><div class="seg" id="sbots"></div><div class="who"><span>Player 1</span><div class="lpick"><button id="p1l" aria-label="Player 1 previous car"><svg viewBox="0 0 24 24"><path d="M15 4 7 12l8 8"/></svg></button><b id="p1c"></b><button id="p1r" aria-label="Player 1 next car"><svg viewBox="0 0 24 24"><path d="m9 4 8 8-8 8"/></svg></button></div></div><div class="who"><span>Player 2</span><div class="lpick"><button id="p2l" aria-label="Player 2 previous car"><svg viewBox="0 0 24 24"><path d="M15 4 7 12l8 8"/></svg></button><b id="p2c"></b><button id="p2r" aria-label="Player 2 next car"><svg viewBox="0 0 24 24"><path d="m9 4 8 8-8 8"/></svg></button></div></div><button class="go" id="sgo">Start race</button><p id="show"></p></div>
 <div id="lroom" hidden><div class="lhead"><div><small>Lobby code</small><span id="lcode"></span></div><button id="lshare">Invite</button></div><div id="plist"></div><div class="seg" id="lmode"></div><div class="seg" id="ltrk"></div><div class="seg" id="lbots"></div>
 <div class="lpick"><button id="lprev" aria-label="Previous car"><svg viewBox="0 0 24 24"><path d="M15 4 7 12l8 8"/></svg></button><b id="lcar"></b><button id="lnext" aria-label="Next car"><svg viewBox="0 0 24 24"><path d="m9 4 8 8-8 8"/></svg></button></div>
-<button class="go" id="lstart">Start race</button><p id="lwait"></p><button class="alt" id="lleave">Leave the lobby</button></div>
+<button class="alt lnb" id="ln2"></button><button class="go" id="lstart">Start race</button><p id="lwait"></p><button class="alt" id="lleave">Leave the lobby</button></div>
 <p id="lnote" role="status"></p><button class="alt" id="lback">Back</button></div></div>
-<div id="pmenu" class="over" hidden><div class="panel"><h2 id="ph">Paused</h2><button class="go" id="resume">Keep racing</button><button class="alt" id="restart">Restart race</button><button class="alt" id="gho" hidden></button><button class="alt" id="quit">Back to menu</button></div></div>
+<div id="pmenu" class="over" hidden><div class="panel"><h2 id="ph">Paused</h2><button class="go" id="resume">Keep racing</button><button class="alt" id="restart">Restart race</button><button class="alt" id="gho" hidden></button><button class="alt lnb" id="ln3"></button><button class="alt" id="quit">Back to menu</button></div></div>
 <div id="res" class="over" hidden><div class="panel"><h2 id="rh"></h2><p id="rnote"></p><div id="rows" class="num"></div><button class="go" id="again">Race again</button><button class="alt" id="rmenu">Change car</button></div></div>
 
 <script src="three.min.js"></script>
@@ -167,7 +167,7 @@ input{font:600 20px/1.2 "Barlow Condensed","Arial Narrow",sans-serif;color:var(-
 <script src="cars.js"></script>
 <script src="audio.js"></script>
 <script src="net.js"></script>
-<script src="game.js"></script>
+<script src="robot.js"></script><script src="game.js"></script>
 <script src="lobby.js"></script>
 <script>
 // Save the whole game on the phone and say so in the menu.

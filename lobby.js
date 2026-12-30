@@ -28,12 +28,13 @@ async function join(c){if(busy)return;c=String(c||'').toUpperCase().replace(/[^A
  net=n;host=false;hostId='';room=null;rtt=1e9;off=0;hello();for(let i=0;i<35&&!room&&!why&&net===n;i++){await later(200);if(i%8===7)hello()}busy=false;
  if(net!==n)return;if(!room){leave(why||'No lobby found with the code '+c+'.');return}begin()}
 function begin(){st='lobby';seenHost=now();note('');clearInterval(timer);timer=setInterval(tick,1000);tick();view();awake()}
-function leave(msg){clearInterval(timer);if(net){try{net.send({k:'bye'})}catch(e){}const n=net;setTimeout(()=>n.close(),150)}net=null;room=null;race=null;host=false;st='lobby';if(game.ON)game.netStop();if(lock){lock.release().catch(()=>{});lock=null}if(location.hash)history.replaceState(null,'',location.pathname);view();note(msg||'')}
+function leave(msg){clearInterval(timer);if(net){try{net.send({k:'bye'})}catch(e){}const n=net;setTimeout(()=>n.close(),150)}net=null;told='';room=null;race=null;host=false;st='lobby';if(game.ON)game.netStop();if(lock){lock.release().catch(()=>{});lock=null}if(location.hash)history.replaceState(null,'',location.pathname);view();note(msg||'')}
 async function awake(){try{if(navigator.wakeLock&&!lock){lock=await navigator.wakeLock.request('screen');lock.addEventListener('release',()=>lock=null)}}catch(e){}}
 
 /* ---------- messages ---------- */
 const hello=()=>net&&net.send({k:'hi',v:VER,p:mine(),st,x:save().skill[game.MODES[room?room.mode:0].id].x});
 function got(m,direct){if(!net)return;const t=now();
+ if(m.k==='lap'){const p=players.get(m.f);if(p)game.lineIn(p.name,m);return}
  if(m.k==='s'){if(race&&race.on&&m.r===race.id)game.netTake(m.f,m.t,m.c);const p=players.get(m.f);if(p)p.at=t;if(m.f===hostId)seenHost=t;return}
  if(host){
   if(m.k==='who')return cast(true);
@@ -53,8 +54,10 @@ function gone(id){if(!players.delete(id))return;if(race){game.netGone(id);ready.
 function cast(show){if(!host||!net)return;const me0=players.get(net.id);Object.assign(me0,mine(),{st,at:now(),x:save().skill[game.MD.id].x});room={mode:game.mode,track:save().track,bots,ps:[...players].map(([id,p])=>({id,name:p.name,gt:p.gt,f1:p.f1,stock:p.stock,st:p.st}))};net.send({k:'room',v:VER,...room});if(show)view()}
 
 /* ---------- once a second ---------- */
-let beat=0;
-function tick(){if(!net)return;beat++;const t=now();
+let beat=0,told='';
+// tell the others my best lap here, so they can turn on its racing line; again when somebody joins or the lap changes
+function lap(){if(st!=='lobby'||race||game.busy||!room||game.mode!==room.mode||save().track!==room.track)return;const m=game.lineOut(),k=m?m.key+m.t+[...players.keys()].join():'';if(!m||k===told)return;told=k;net.send({k:'lap',...m})}
+function tick(){if(!net)return;beat++;if(beat%2)lap();const t=now();
  if(host){for(const[id,p]of[...players])if(id!==net.id&&t-p.at>20)gone(id);cast(beat%2===0);if(race&&race.msg&&beat%2===0&&hostNow()<race.t0+3)net.send(race.msg);if(race&&!race.msg&&t-race.made>14)tryGo(true)}
  else{if(beat%2===0)hello();if(t-seenHost>20)return leave('Lost the connection to the lobby.');if(beat<8||beat%3===0){const a=now();net.linked(hostId)?net.fast({k:'tick',a}):net.send({k:'tick',a},hostId)}
   if(room&&!race&&st==='lobby')game.goTo(room.mode,room.track)}
