@@ -112,7 +112,7 @@ function netStart(cfg){
 function netStop(){if(!ON)return;ON=null;endAt=0;for(const c of cars)if(c.m)dropModel(c);cars=[];release();field();menu()}
 const num=(v,a,b)=>typeof v==='number'&&isFinite(v)?clamp(v,a,b):0;
 // positions from another device: [gid, progress, across, speed, sideways speed, angle, steer, flags, finish]
-function netTake(from,t,list){if(!ON||!Array.isArray(list))return;t=num(t,-60,9999);for(const u of list.slice(0,12)){if(!Array.isArray(u))continue;const c=cars.find(c=>c.gid===u[0]);if(!c||!c.net||c.cfg.by!==from||(c.nu&&c.nu.t>t))continue;c.nu={t,p:num(u[1],-900,1e6),d:num(u[2],-11,11),v:num(u[3],0,130),l:num(u[4],-40,40),a:num(u[5],-3.2,3.2),st:num(u[6],-1,1),fl:num(u[7],0,31)|0};if(u[8]>0&&!c.fin){c.fin=num(u[8],1,9999);if(c.human&&!me.fin)say(c.name+' finished',1.8,true)}}}
+function netTake(from,t,list){if(!ON||!Array.isArray(list))return;t=num(t,-60,9999);for(const u of list.slice(0,12)){if(!Array.isArray(u))continue;const c=cars.find(c=>c.gid===u[0]);if(!c||!c.net||c.cfg.by!==from||(c.nu&&c.nu.t>t))continue;c.nu={t,p:num(u[1],-900,1e6),d:num(u[2],-11,11),v:num(u[3],0,170),l:num(u[4],-40,40),a:num(u[5],-3.2,3.2),st:num(u[6],-1,1),fl:num(u[7],0,31)|0};if(u[8]>0&&!c.fin){c.fin=num(u[8],1,9999);if(c.human&&!me.fin)say(c.name+' finished',1.8,true)}}}
 function netGone(id){if(!ON)return;for(const c of cars)if(c.cfg.by===id&&c.human&&!c.gone){c.gone=true;c.d=99;if(c.m)c.m.g.visible=false;say(c.name+' left',1.8,true)}}
 function netCar(c,dt){
  if(c.gone)return;if(state==='count'){MD.roll?rollOn(c,dt):pose(c);return}const u=c.nu;if(!u){pose(c);return}

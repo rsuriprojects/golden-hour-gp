@@ -8,7 +8,7 @@ const save=()=>game.save,now=()=>performance.now()/1000,hostNow=()=>now()+off;
 const clean=s=>String(s==null?'':s).replace(/[^\p{L}\p{N} _.'!-]/gu,'').replace(/\s+/g,' ').trim().slice(0,12);
 const int=(v,a,b)=>typeof v==='number'&&isFinite(v)?Math.max(a,Math.min(b,Math.round(v))):a;
 const note=t=>{$('lnote').textContent=t||''};
-const mine=()=>{const s=save(),car=CARS[s.car]&&!CARS[s.car].op?s.car:0;return{name:clean(s.nick)||'Player',gt:car,f1:s.team.f1|0,stock:s.team.stock|0}};
+const mine=()=>{const s=save(),car=CARS[s.car]?s.car:0;return{name:clean(s.nick)||'Player',gt:car,f1:s.team.f1|0,stock:s.team.stock|0}};
 const pickOf=(p,m)=>m===0?int(p.gt,0,CARS.length-1):m===1?int(p.f1,0,F1.length-1):int(p.stock,0,CUP.length-1);
 const pickName=(p,m)=>m===0?CARS[pickOf(p,0)].name:(m===1?F1:CUP)[pickOf(p,m)][0];
 
@@ -65,7 +65,7 @@ function tick(){if(!net)return;beat++;const t=now();
 /* ---------- racing ---------- */
 function begunBy(){if(!host||race||busy)return;const t=[...players.values()];if(t.some(p=>p.st==='race'))return note('Someone is still racing.');if(players.size<2&&!bots)return note('Invite a friend or turn bots on.');
  const mode=game.mode,track=save().track,M=game.MODES[mode],ids=[...players.keys()],n=bots?M.n:ids.length,slots=[...Array(n).keys()].sort(()=>Math.random()-.5);
- const cars=ids.map((id,i)=>{const p=players.get(id);let k=pickOf(p,mode);if(mode===0&&CARS[k].op)k=0;return{g:i,id,h:1,nm:p.name,k,sl:slots[i]}});
+ const cars=ids.map((id,i)=>{const p=players.get(id),k=pickOf(p,mode);return{g:i,id,h:1,nm:p.name,k,sl:slots[i]}});
  const names=mode===0?RIVALS.map(r=>r[0]):(mode===1?F1:CUP).map(r=>r[0]),free=names.map((_,i)=>i).filter(i=>mode===0||!cars.some(c=>c.k===i)).sort(()=>Math.random()-.5);
  for(let i=ids.length;i<n;i++){const k=free[(i-ids.length)%free.length];cars.push({g:i,id:net.id,h:0,nm:names[k],k,sl:slots[i],sk:+(.965+Math.random()*.045).toFixed(3),ag:+(.3+Math.random()*.7).toFixed(2)})}
  const xs=ids.map(i=>players.get(i).x??1),x=Math.max(M.floor??-1,xs.reduce((a,b)=>a+b,0)/xs.length);
@@ -92,7 +92,7 @@ function view(){const on=!!net&&!!(host||room);$('lentry').hidden=on||splitOn;$(
  seg($('ltrk'),M.tracks.map(i=>[i,TRACKS[i].name]),track,i=>{if(!race&&!game.busy){game.goTo(mode,i);setTimeout(()=>cast(true),30)}});$('ltrk').className='seg '+(M.tracks.length>2?'three':'one');
  seg($('lbots'),[[true,'Fill with bots'],[false,'No bots']],host?bots:room.bots,v=>{bots=v;cast(true)});
  $('lcar').textContent=pickName(mine(),mode);const some=ps.some(([id,p])=>id!==net.id&&p.st==='race');$('lstart').hidden=!host;$('lstart').disabled=!!race||some;$('lstart').textContent=race?'Getting ready':some?'Waiting for racers':'Start race';$('lwait').hidden=host;$('lwait').textContent=race?'Getting ready...':ps.some(([id,p])=>id===hostId&&p.st==='race')?'A race is on. You are in for the next one.':'Waiting for the host to start.'}
-function change(d){if(race)return;const m=host?game.mode:room.mode;if(game.mode!==m||game.busy)return;do game.pick(d);while(m===0&&CARS[save().car].op);host?cast(true):(hello(),view())}
+function change(d){if(race)return;const m=host?game.mode:room.mode;if(game.mode!==m||game.busy)return;game.pick(d);host?cast(true):(hello(),view())}
 async function share(){const url=location.origin+location.pathname.replace(/index\.html$/,'')+'#'+code,text='Race me in Golden Hour GP. Lobby code '+code;try{if(navigator.share)return await navigator.share({text,url});await navigator.clipboard.writeText(text+': '+url);note('Invite copied. Paste it to a friend.')}catch(e){if(e&&e.name!=='AbortError')note('Tell your friends the code '+code+'.')}}
 /* ---------- split screen setup ---------- */
 let splitOn=false,sbots=true;
