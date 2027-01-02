@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <title>Golden Hour GP</title>
-<meta name="claude:search" content="A fan-made 3D arcade racing game for phones with street, F1 and NASCAR style modes and an online lobby where friends join with a 4-letter code. Pick one of nine cars or a team and race computer rivals that adapt to your skill around a sunset island circuit, a snowy mountain pass at dusk, a New Year's Eve city full of fireworks or a banked desert oval, with tunnels, bridges, a beach and a ski village. Touch controls with drifting and nitro, minimap, lap times, music and sound. Two people can also share one device in split screen. Works upright or sideways, and with a keyboard.">
+<meta name="claude:search" content="A fan-made 3D arcade racing game for phones with street, F1 and NASCAR style modes and an online lobby where friends join with a 4-letter code. Pick one of nine cars or a team and race computer rivals that adapt to your skill around a sunset island circuit, a snowy mountain pass at dusk, a New Year's Eve city full of fireworks, a volcano island with rivers of lava or a banked desert oval, with tunnels, bridges, a beach and a ski village. Touch controls with drifting and nitro, minimap, lap times, music and sound. Two people can also share one device in split screen. Works upright or sideways, and with a keyboard.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Hour GP"><meta name="theme-color" content="#0d3340">
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-192.png">
@@ -143,6 +143,7 @@ input{font:600 20px/1.2 "Barlow Condensed","Arial Narrow",sans-serif;color:var(-
 #lobby .seg{margin-bottom:6px}#lobby .seg button{height:38px;font-size:16px;line-height:1.05}.one{grid-template-columns:1fr}#lbots{grid-template-columns:1fr 1fr}#lobby .seg button:disabled:not([aria-pressed=true]){opacity:.45}
 .lpick{display:grid;grid-template-columns:44px 1fr 44px;align-items:center;text-align:center;margin:8px 0 10px}.lpick button{height:40px;border-radius:9px;background:#ffffff1c;display:grid;place-items:center}.lpick svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:3.5;stroke-linecap:round;stroke-linejoin:round}.lpick b{font:italic 800 25px/1 "Barlow Condensed","Arial Narrow",sans-serif}
 #lstart{height:52px}#lstart:disabled{background:#ffffff24}#lroom:not([hidden])~#lback{display:none}#lsame{height:48px;font-size:23px;background:var(--sun);color:var(--deep)}#sbots{grid-template-columns:1fr 1fr}.who{display:grid;grid-template-columns:auto 1fr;gap:12px;align-items:center}.who .lpick{margin:4px 0}.who b.long{font-size:19px}#sgo{height:52px;margin-top:8px}#lwait{text-align:center;font-size:19px!important;color:var(--ink)!important;margin:12px 0!important}
+.four{grid-template-columns:1fr 1fr}@media(max-height:740px){.four{grid-template-columns:repeat(4,1fr);gap:5px}.seg.four button{font-size:15px;line-height:1;padding:0 2px}}
 </style>
 <div id="sets" class="over" hidden><div class="panel"><h2>Settings</h2><p class="sl">Graphics</p><div class="seg three" id="gfx"><button>Saver</button><button>Normal</button><button>Fancy</button></div><p id="gsay"></p><p class="sl">Sound</p><div class="seg two" id="snds"><button id="mus"></button><button id="snd"></button></div><button class="alt" id="full">Full screen</button><button class="go" id="sdone">Done</button></div></div>
 <div id="lobby" class="over" hidden><div class="panel">
@@ -161,7 +162,7 @@ input{font:600 20px/1.2 "Barlow Condensed","Arial Narrow",sans-serif;color:var(-
 <script src="post.js"></script>
 <script src="world.js"></script>
 <script src="speedway.js"></script>
-<script src="metro.js"></script>
+<script src="metro.js"></script><script src="ember.js"></script>
 <script src="alpine.js"></script>
 <script src="bodies.js"></script>
 <script src="cars.js"></script>

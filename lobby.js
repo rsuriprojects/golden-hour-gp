@@ -2,7 +2,7 @@
 'use strict';
 const Lobby={open:false};
 {
-const $=i=>document.getElementById(i),VER=3,MAX=6,ABC='BCDFGHJKLMNPQRSTVWXZ',CAN=/(^|\.)github\.io$|^localhost$|^127\./.test(location.hostname);
+const $=i=>document.getElementById(i),VER=4,MAX=6,ABC='BCDFGHJKLMNPQRSTVWXZ',CAN=/(^|\.)github\.io$|^localhost$|^127\./.test(location.hostname);
 let net=null,host=false,code='',room=null,hostId='',players=new Map,banned=new Set,timer=0,seenHost=0,off=0,rtt=1e9,race=null,st='lobby',tries=0,bots=true,ready=new Set,lastRoom='',lock=null,busy=false;
 const save=()=>game.save,now=()=>performance.now()/1000,hostNow=()=>now()+off;
 const clean=s=>String(s==null?'':s).replace(/[^\p{L}\p{N} _.'!-]/gu,'').replace(/\s+/g,' ').trim().slice(0,12);
@@ -92,7 +92,7 @@ function view(){const on=!!net&&!!(host||room);$('lentry').hidden=on||splitOn;$(
  $('plist').replaceChildren(...ps.map(([id,p])=>{const d=document.createElement('div'),a=document.createElement('b'),b=document.createElement('span');d.dataset.id=id;a.textContent=(id===net.id?mine().name+' (you)':p.name);b.textContent=(p.st==='race'?'Racing':pickName(id===net.id?mine():p,mode))+(id===hostId?' · host':'');d.append(document.createElement('i'),a,b);if(host&&id!==net.id){const x=document.createElement('button');x.textContent='Remove';x.setAttribute('aria-label','Remove '+p.name);x.onclick=()=>{banned.add(id);net.send({k:'no',why:'out'},id);gone(id)};d.append(x)}return d}));links();
  const seg=(el,list,cur,f)=>{el.replaceChildren(...list.map(([v,t])=>{const b=document.createElement('button');b.textContent=t;b.setAttribute('aria-pressed',v===cur);b.disabled=!host||!!race;b.onclick=()=>f(v);return b}))};
  seg($('lmode'),game.MODES.map((m,i)=>[i,m.name]),mode,i=>{if(!race&&!game.busy){game.goTo(i,game.MODES[i].tracks.includes(save().track)?save().track:game.MODES[i].tracks[0]);setTimeout(()=>cast(true),30)}});
- seg($('ltrk'),M.tracks.map(i=>[i,TRACKS[i].name]),track,i=>{if(!race&&!game.busy){game.goTo(mode,i);setTimeout(()=>cast(true),30)}});$('ltrk').className='seg '+(M.tracks.length>2?'three':'one');
+ seg($('ltrk'),M.tracks.map(i=>[i,TRACKS[i].name]),track,i=>{if(!race&&!game.busy){game.goTo(mode,i);setTimeout(()=>cast(true),30)}});$('ltrk').className='seg '+(M.tracks.length>3?'four':M.tracks.length>2?'three':'one');
  seg($('lbots'),[[true,'Fill with bots'],[false,'No bots']],host?bots:room.bots,v=>{bots=v;cast(true)});
  $('lcar').textContent=pickName(mine(),mode);const some=ps.some(([id,p])=>id!==net.id&&p.st==='race');$('lstart').hidden=!host;$('lstart').disabled=!!race||some;$('lstart').textContent=race?'Getting ready':some?'Waiting for racers':'Start race';$('lwait').hidden=host;$('lwait').textContent=race?'Getting ready...':ps.some(([id,p])=>id===hostId&&p.st==='race')?'A race is on. You are in for the next one.':'Waiting for the host to start.'}
 function change(d){if(race)return;const m=host?game.mode:room.mode;if(game.mode!==m||game.busy)return;game.pick(d);host?cast(true):(hello(),view())}
@@ -104,7 +104,7 @@ const pick2=()=>save().p2||(save().p2={gt:1,f1:1,stock:1}),listOf=m=>m===0?CARS.
 const picks=()=>{const m=game.mode,k=game.MODES[m].id,n=listOf(m).length,s=save();return[(m===0?s.car:s.team[k]|0)%n,(pick2()[k]|0)%n]};
 function splitView(){const m=game.mode,M=game.MODES[m],P=picks(),L=listOf(m);
  const seg=(el,list,cur,f)=>el.replaceChildren(...list.map(([v,t])=>{const b=document.createElement('button');b.textContent=t;b.setAttribute('aria-pressed',v===cur);b.onclick=()=>f(v);return b})),go=(a,b)=>{if(game.busy)return;game.goTo(a,b);const w=setInterval(()=>{if(game.busy)return;if(game.goTo(a,b)){clearInterval(w);if(splitOn)splitView()}},120)};
- seg($('smode'),game.MODES.map((q,i)=>[i,q.name]),m,i=>{const T=game.MODES[i].tracks;go(i,T.includes(save().track)?save().track:T[0])});seg($('strk'),M.tracks.map(i=>[i,TRACKS[i].name]),save().track,i=>go(m,i));$('strk').className='seg '+(M.tracks.length>2?'three':'one');
+ seg($('smode'),game.MODES.map((q,i)=>[i,q.name]),m,i=>{const T=game.MODES[i].tracks;go(i,T.includes(save().track)?save().track:T[0])});seg($('strk'),M.tracks.map(i=>[i,TRACKS[i].name]),save().track,i=>go(m,i));$('strk').className='seg '+(M.tracks.length>3?'four':M.tracks.length>2?'three':'one');
  seg($('sbots'),[[true,'With bots'],[false,'Just us two']],sbots,v=>{sbots=v;splitView()});
  for(const i of[0,1]){const e=$('p'+(i+1)+'c');e.textContent=L[P[i]];e.classList.toggle('long',L[P[i]].length>14)}
  $('show').textContent=matchMedia('(hover:hover) and (pointer:fine)').matches?'Player 1 uses A, D, J and I. Player 2 uses the arrow keys.':'Hold it sideways to sit side by side, or upright to sit face to face.'}

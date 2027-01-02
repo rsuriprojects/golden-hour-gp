@@ -4,8 +4,8 @@
 const $=i=>document.getElementById(i),wrapA=a=>Math.atan2(Math.sin(a),Math.cos(a));
 // What makes each mode different: field size, cars, brakes, boost, drafting and how fast the rivals are
 const MODES=[
- {id:'gt',name:'Street',n:6,slot:5,tracks:[0,1,3],ease:[1,1,1],hard:{0:1.068,1:1.165,3:1.07},pedal:'Drift',extra:'Nitro',drift:true,brk:26,bTop:1.25,bAcc:2,use:.3,towR:24,towT:1.05,aiTop:64,cap:65.5,cp:.9,aiG:1,aiAcc:20,avg:52,pitch:1,tip:'Hold Drift in turns to fill nitro.'},
- {id:'f1',name:'F1',n:11,slot:7,tracks:[0,1,3],pedal:'Brake',extra:'Boost',teams:F1,spec:{top:80,acc:29,grip:50},brk:46,bTop:1.13,bAcc:1.6,use:.28,towR:34,towT:1.06,aiTop:81,cap:81.5,cp:.9,aiG:1.42,aiAcc:28,avg:64,pitch:1.95,ease:[1,.993,1.018],tip:'Brake for tight turns to fill boost.'},
+ {id:'gt',name:'Street',n:6,slot:5,tracks:[0,1,3,4],ease:[1,1,1],hard:{0:1.068,1:1.165,3:1.07,4:1.03},pedal:'Drift',extra:'Nitro',drift:true,brk:26,bTop:1.25,bAcc:2,use:.3,towR:24,towT:1.05,aiTop:64,cap:65.5,cp:.9,ct:.05,cx:.01,ctm:.15,aiG:1,aiAcc:20,avg:52,pitch:1,tip:'Hold Drift in turns to fill nitro.'},
+ {id:'f1',name:'F1',n:11,slot:7,tracks:[0,1,3,4],pedal:'Brake',extra:'Boost',teams:F1,spec:{top:80,acc:29,grip:50},brk:46,bTop:1.13,bAcc:1.6,use:.28,towR:34,towT:1.06,aiTop:81,cap:81.5,cp:.95,ct:.03,cx:.005,ctm:.06,aiG:1.42,aiAcc:28,avg:64,pitch:1.95,ease:[1,.993,1.018],tip:'Brake for tight turns to fill boost.'},
  {id:'stock',name:'NASCAR',n:12,slot:9,tracks:[2],pedal:'Brake',extra:'Push',teams:CUP,spec:{top:71,acc:19,grip:43},brk:24,bTop:1.09,bAcc:1.5,use:.24,towR:42,towT:1.05,aiTop:72,aiG:1.18,aiAcc:19,avg:69,pitch:.74,ease:[1,.993,.976],roll:30,floor:2,tip:'Follow close behind cars to fill push.'}];
 const ord=n=>n+([,'st','nd','rd'][n%100>10&&n%100<14?0:n%10]||'th'),mix=a=>{for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
 let MD=MODES[0],LAPS=3;
@@ -62,10 +62,10 @@ let building=false;
 function field(){for(const c of cars.slice(MD.n))if(c.m)dropModel(c);cars.length=Math.min(cars.length,MD.n);while(cars.length<MD.n)cars.push({id:cars.length});for(const c of cars){if(c.m)dropModel(c);c.team=undefined}me=P1.c=cars[0];me.ctl=inp;me.cs=camS;Snd.pitch=MD.pitch}
 function chooseMode(i){if(i===save.mode||building)return;save.mode=i;MD=MODES[i];field();const t=MD.tracks.includes(save.track)?save.track:MD.tracks[save.road&&MD.tracks.includes(save.road)?MD.tracks.indexOf(save.road):0];if(t!==save.track)chooseTrack(t);else menu()}
 function chooseTrack(i){if(i===save.track||building)return;building=true;save.track=i;if(!TRACKS[i].oval)save.road=i;$('lmsg').textContent='Loading '+TRACKS[i].name;$('lbar').style.width='30%';$('load').hidden=false;$('load').style.opacity=1;trackUi();setTimeout(()=>{building=false;world()},120)}
-function trackUi(){[...$('mode').children].forEach((b,i)=>b.setAttribute('aria-pressed',i===save.mode));$('trk').hidden=MD.tracks.length<2;$('trk').className='seg '+(MD.tracks.length>2?'three':'two');$('trk').replaceChildren(...MD.tracks.map(i=>{const b=document.createElement('button');b.textContent=TRACKS[i].name;b.setAttribute('aria-pressed',i===save.track);b.onclick=()=>chooseTrack(i);return b}));$('sub').textContent=MD.tracks.length<2?TRACKS[save.track].name:TRACKS[save.track].tag}
+function trackUi(){[...$('mode').children].forEach((b,i)=>b.setAttribute('aria-pressed',i===save.mode));$('trk').hidden=MD.tracks.length<2;$('trk').className='seg '+(MD.tracks.length>3?'four':MD.tracks.length>2?'three':'two');$('trk').replaceChildren(...MD.tracks.map(i=>{const b=document.createElement('button');b.textContent=TRACKS[i].name;b.setAttribute('aria-pressed',i===save.track);b.onclick=()=>chooseTrack(i);return b}));$('sub').textContent=MD.tracks.length<2?TRACKS[save.track].name:TRACKS[save.track].tag}
 /* ---------- size and automatic quality ---------- */
 // graphics setting: 0 battery saver, 1 normal, 2 fancy. It only ever changes when the player asks, never by itself in a race
-let post=null;save.gfx=[0,1,2].includes(save.gfx)?save.gfx:save.saver?0:1;delete save.fancy;delete save.saver;const fancy=()=>!!(post&&post.ok&&!SP&&save.gfx===2),look=()=>LOOKS[W.def.city?'city':W.def.snow?'snow':W.def.oval?'desert':'sunset'];
+let post=null;save.gfx=[0,1,2].includes(save.gfx)?save.gfx:save.saver?0:1;delete save.fancy;delete save.saver;const fancy=()=>!!(post&&post.ok&&!SP&&save.gfx===2),look=()=>LOOKS[W.def.lava?'lava':W.def.city?'city':W.def.snow?'snow':W.def.oval?'desert':'sunset'];
 function fancyUi(){[...$('gfx').children].forEach((b,i)=>b.setAttribute('aria-pressed',i===save.gfx));$('gsay').textContent=['Coolest phone and longest battery. Runs at 30 frames a second.','Smooth at 60 frames a second. Best for most phones.','Adds glow, movie colors and real reflections. Uses more battery.'][save.gfx]}
 let tier=0,still=false;const TIERS=[1.5,1.3,1.1,.95];
 function size(){const w=innerWidth,h=innerHeight;if(!w||!h)return;portrait=h>w;R.setPixelRatio(Math.min(devicePixelRatio||1,save.gfx?TIERS[tier]:Math.min(1.1,TIERS[tier])));still=false;R.setSize(w,h,false);if(post&&post.ok){fancy()?post.size(w*R.getPixelRatio(),h*R.getPixelRatio()):post.free()}fancyUi();cam.aspect=w/h;cam.updateProjectionMatrix();if(SP)share()}
@@ -97,7 +97,7 @@ function mark(c){const A=skid.geometry.attributes.position;const o={};for(const 
 
 /* ---------- cars ---------- */
 function dropModel(c){scene.remove(c.m.g);c.m.g.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material){for(const v of Object.values(o.material))if(v&&v.isTexture&&v!==W.env&&!v.isRenderTargetTexture)v.dispose();o.material.dispose()}});c.m=null}
-function setModel(c,paint,trim,wing,num=1,style=''){if(c.m)dropModel(c);c.m=buildCar(W.env,paint,trim,wing,W.def.snow||W.def.city,MD.id,num,c!==me,style,c===me);c.m.see={value:1};c.m.g.traverse(o=>{if(o.material&&o.material.blending!==THREE.AdditiveBlending&&!o.material.onBeforeCompile.thin)thin(o.material,c.m.see)});scene.add(c.m.g);cold=true}
+function setModel(c,paint,trim,wing,num=1,style=''){if(c.m)dropModel(c);c.m=buildCar(W.env,paint,trim,wing,W.def.snow||W.def.city||W.def.lava,MD.id,num,c!==me,style,c===me);c.m.see={value:1};c.m.g.traverse(o=>{if(o.material&&o.material.blending!==THREE.AdditiveBlending&&!o.material.onBeforeCompile.thin)thin(o.material,c.m.see)});scene.add(c.m.g);cold=true}
 const fresh=(c,q,d,last)=>{const o=tr.at(q);Object.assign(c,{s:q,prog:q,d,x:o.x-o.tz*d,z:o.z+o.tx*d,y:o.y+d*Math.tan(o.b),h:Math.atan2(o.tx,o.tz),vh:0,v:0,vx:0,vz:0,lat:0,steer:0,ds:0,dt:0,drift:false,boost:false,mini:0,lap:0,lapT:0,laps:[],fin:0,nit:.35,roll:0,pitch:0,spin:0,sk:null,lane:0,ld:0,wrong:0,stuck:0,on:false,slipA:0,err:0,brk:false,think:Math.random()*.15,tgt:d,react:MD.roll?Math.random()*.12:.08+Math.random()*.3,skill:1,agg:0,nu:null,na:0,gone:false});c.vh=c.h};
 const spot=slot=>[MD.roll?-(12+MD.roll*3.5+(slot>>1)*8.5):-(9+slot*8.5),slot%2?3.2:-3.2];
 function netGrid(){for(const c of cars){const[q,d]=spot(c.cfg.slot);fresh(c,q,d);c.skill=c.cfg.skill;c.agg=c.cfg.agg;c.name=c.cfg.name;if(c.net)c.react=0}}
@@ -178,12 +178,17 @@ function reset(c){const o=tr.at(c.s,oB);c.d=0;c.x=o.x;c.z=o.z;c.h=c.vh=Math.atan
 function rival(c,dt){// rivals run in track coordinates: distance along, distance across
  const D=ON?BV:LV,lead=ON||SP?cars.reduce((a,q)=>q.human&&!q.gone&&!q.fin&&(!a||Math.abs(q.prog-c.prog)<Math.abs(a.prog-c.prog))?q:a,null)||me:me;if(state==='count'){MD.roll?rollOn(c,dt):pose(c);return}if(c.react>0){c.react-=dt;pose(c);return}
  const o=tr.at(c.s+c.v*.18,oB),line=o.line,k=Math.abs(o.k),gs=Math.sqrt(MD.aiG),ov=o.v*gs,sk=Math.sign(o.k),ahead=tr.at(c.s+c.v*1.3,oB).v*gs,straight=ahead>60&&k<.007;
- const gap=clamp((lead.prog-c.prog)/140,-1,1),pace=MD.drift?W.def.pace:1+(W.def.pace-1)*.6,m=D.ai*pace*(1+(ON?0:me.spec.pw||0))*c.skill*(1+gap*D.pull);// Harder rivals get no faster on the straights than a car from the menu: from there on, more pace means better corners.
- const over=MD.cap?Math.max(1,D.ai*pace*MD.aiTop/(MD.cap*(1+clamp(D.x-4,0,16)*.008))):1,mt=m/over,good=clamp((over-1)*4,0,1);let top=MD.aiTop*mt,tv=ov*Math.sqrt(m)*Math.pow(over,MD.cp||0),acc=MD.cap?MD.aiAcc*Math.min(1.2,m):MD.aiAcc*(m<1.08?m:1.08+(m-1.08)*.9);
+ const gap=clamp((lead.prog-c.prog)/140,-1,1),pace=MD.drift?W.def.pace:1+(W.def.pace-1)*.6,m=D.ai*pace*(1+(ON?0:me.spec.pw||0))*c.skill*(1+gap*D.pull);
+ // Fair straights: a rival never has more engine than the car you drive. Same top speed, same pull, same nitro. More level means better
+ // corners and better use of nitro instead. Only the oval, where everyone is flat out all the time, still works by pure pace.
+ const over=MD.cap?Math.max(1,D.ai*pace*MD.aiTop/MD.cap):1,good=clamp((over-1)*4,0,1),E=MD.cap?ON||me.spec.op?{top:MD.aiTop,acc:MD.aiAcc}:me.spec:null;
+ let top=E?Math.min(MD.aiTop*m,E.top*Math.min(1,1.01-(1.01-c.skill)*1.6)):MD.aiTop*m,tv=ov*Math.sqrt(m)*Math.pow(over,MD.cp||0),acc=E?E.acc*Math.min(1,m):MD.aiAcc*(m<1.08?m:1.08+(m-1.08)*.9);
  // a slip now and then: brake late, run wide, lose a little time
- if(ov<c.v-3&&!c.brk){c.brk=true;if(Math.random()<D.err)c.err=1.3}else if(ov>c.v+1)c.brk=false;if(c.err>0){c.err-=dt;tv*=.93}
+ if(ov<c.v-3&&!c.brk){c.brk=true;if(Math.random()<D.err)c.err=1.3}else if(ov>c.v+1)c.brk=false;if(c.err>0){c.err=Math.max(0,c.err-dt);tv*=.93}
  // nitro: earned in corners, spent on straights
  c.nit=Math.min(1,c.nit+dt*(.035+Math.min(k*6,.13))*D.nit);if(!c.boost&&c.nit>.55&&straight&&c.v>42&&!c.fin&&!c.err)c.boost=true;if(c.boost){c.nit-=dt*.3;if(c.nit<=0||!straight&&ov<c.v+2)c.boost=false;top*=1+(MD.bTop-1)*(.55+.4*good);acc*=1.6}else if(c.mini>0){top*=1.1;acc*=1.6}if(c.mini>0)c.mini-=dt;
+ // the good ones carry speed through a bend, like a player who drifts well; on the next straight it fades again
+ if(E&&good&&k>.006&&!c.err){const u=1+Math.min(MD.ctm,MD.ct*good+MD.cx*Math.max(0,D.x-2));if(!c.boost||u>1+(MD.bTop-1)*(.55+.4*good)){top=Math.max(top,E.top*u);acc*=1.6}}
  // slipstream
  let tow=false;for(const q of cars)if(q!==c){const a=q.prog-c.prog;if(a>4&&a<MD.towR+2&&Math.abs(q.d-c.d)<1.7)tow=true}if(tow){top*=1+(MD.towT-1)*.9;acc*=1.12}
  // choose a lane: score several paths for traffic, distance from the racing line and room to pass
@@ -192,8 +197,9 @@ function rival(c,dt){// rivals run in track coordinates: distance along, distanc
    for(const q of cars)if(q!==c){const a=q.prog-c.prog,cl=c.v-q.v,rg=13+Math.max(0,cl)*2.2+(tow?4:0);if(a<-5.6||a>rg)continue;const l=Math.abs((q.ctl||q.net?q.d:lerp(q.d,q.tgt,.5))-X);if(l<2.9)e+=(2.9-l)*5*(a<6?1.3:1-a/rg*.75);if(Math.abs(a)<5.8&&(q.d-c.d)*(q.d-X)<0)e+=22}
    e+=Math.abs(X-lead.d)*def;if(e<bc){bc=e;bt=X}}c.tgt=bt}
  for(const q of cars)if(q!==c){const a=q.prog-c.prog;if(a>0&&a<6.2+Math.max(0,c.v-q.v)*.32&&Math.abs(q.d-c.d)<2.15)tv=Math.min(tv,q.v-.4+Math.max(0,a-5.2)*1.2)}
- tv*=1-Math.min(.13,Math.abs(c.d-line)*.0145)*sstep(.004,.013,k);tv=Math.min(tv,top);if(c.fin||(!ON&&drivers().every(q=>q.fin)))tv=Math.min(tv,50);
- c.v+=clamp(tv-c.v,-Math.max(26,MD.brk)*(m>1.15?m:1)*dt,(c.v<20?23:acc*(1-(c.v/Math.max(top*1.1,40))**2)+1.2)*dt);c.v=Math.max(0,c.v);
+ tv*=1-Math.min(.13,Math.abs(c.d-line)*.0145)*sstep(.004,.013,k);const free=tv>top;tv=Math.min(tv,top);if(c.fin||(!ON&&drivers().every(q=>q.fin)))tv=Math.min(tv,50);
+ // above its top speed after a boost a car only coasts down, like yours
+ c.v+=clamp(tv-c.v,-(E&&free?9:Math.max(26,MD.brk)*(m>1.15?m:1))*dt,(c.v<20?23:E&&good?Math.max(0,acc*(1-(c.v/top)**2)+.4):acc*(1-(c.v/Math.max(top*1.1,40))**2)+1.2)*dt);c.v=Math.max(0,c.v);
  const ns=clamp((c.tgt-c.d)*1.25,-6,6)*Math.min(1,c.v/14);c.ld+=clamp(ns-c.ld,-17*dt,17*dt);c.d=clamp(c.d+c.ld*dt,-9.6,9.6);
  // slide through the tight ones
  // the best ones start earlier, hang the tail out further and shoot out of the turn like a good player does

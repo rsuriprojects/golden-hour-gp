@@ -56,4 +56,4 @@ function makePost(R){
    const u=out.uniforms;u.t.value=main.texture;u.b.value=mip[0].texture;u.e.value=R.toneMappingExposure;u.k.value=G.k;u.lo.value.setRGB(...G.lo);u.hi.value.setRGB(...G.hi);u.s.value=G.s;u.c.value=G.c;u.a.value=main.width/main.height;pass(out,null);R.autoClear=auto;return true}};
  return P}
 // th: how bright before it glows, k: how much glow, lo and hi: tint of the shadows and the highlights, s: colour strength, c: contrast
-const LOOKS={sunset:{th:1.5,k:.3,lo:[.90,.98,1.10],hi:[1.05,1.0,.94],s:1.1,c:.07},snow:{th:1.35,k:.4,lo:[.90,.96,1.12],hi:[1.05,.99,1.02],s:1.1,c:.08},desert:{th:1.6,k:.25,lo:[.96,.97,1.04],hi:[1.06,1.0,.92],s:1.08,c:.08},city:{th:.95,k:.5,lo:[.80,1.0,1.10],hi:[1.10,1.0,.86],s:1.0,c:.16}};
+const LOOKS={lava:{th:1.15,k:.42,lo:[.94,.96,1.10],hi:[1.08,.99,.88],s:1.06,c:.1},sunset:{th:1.5,k:.3,lo:[.90,.98,1.10],hi:[1.05,1.0,.94],s:1.1,c:.07},snow:{th:1.35,k:.4,lo:[.90,.96,1.12],hi:[1.05,.99,1.02],s:1.1,c:.08},desert:{th:1.6,k:.25,lo:[.96,.97,1.04],hi:[1.06,1.0,.92],s:1.08,c:.08},city:{th:.95,k:.5,lo:[.80,1.0,1.10],hi:[1.10,1.0,.86],s:1.0,c:.16}};
